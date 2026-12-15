@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision ML oral</title>
+<meta name="claude:search" content="Mini-cours interactif pour réviser un oral de machine learning : produit scalaire et cosinus, systèmes linéaires, dérivées et descente de gradient, workflow de préparation des données, métriques de régression et de classification. Chaque module a une fiche, un QCM corrigé et un mode oral avec réponses modèles et mots-clés. Un examen blanc mélange QCM et questions orales. Style tableau ruled sur fond pierre, accents brique.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--panel:light-dark(#fff,#221f1c);--line:light-dark(#141210,#58524b);--rule:light-dark(#cfcac2,#37322d);--soft:light-dark(#5f5952,#a8a198);--brick:light-dark(#c8371e,#ff6d50);--ok:light-dark(#0d6f78,#56c4c9);--okbg:light-dark(#dff0f0,#123234);--kobg:light-dark(#f8e1db,#3a1d17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 8px;font-weight:800}
+h3{font-size:19px;margin:28px 0 8px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--panel);border:1px solid var(--rule);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);padding:12px 14px;border-radius:6px;font-size:14px;line-height:1.45}
+pre code{border:0;padding:0;background:none}
+.scroll{overflow-x:auto}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+header.band{border-bottom:2px solid var(--line);padding-block:18px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+nav a{flex:none;text-decoration:none;padding:9px 12px;border-radius:6px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a:hover{background:var(--panel)}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.brand{flex:none;font-weight:800;font-size:17px;margin-right:8px;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;max-width:1240px;margin:0 auto}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:6px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{background:var(--bg)}
+button.main{background:var(--ink);color:var(--bg)}
+button.main:hover{opacity:.9}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+/* tableau d'accueil */
+.home{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+@media(max-width:860px){.home{grid-template-columns:minmax(0,1fr)}}
+table.plan{width:100%;border-collapse:collapse;background:var(--panel);border:2px solid var(--line)}
+.plan th{text-align:left;font-size:14px;color:var(--soft);font-weight:600;padding:10px 14px;border-bottom:2px solid var(--line)}
+.plan td{padding:14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.plan tr:last-child td{border-bottom:0}
+.plan td.n{font-weight:800;font-size:22px;width:44px;color:var(--brick)}
+.plan a.mt{font-weight:700;font-size:17px;text-decoration:none}
+.plan a.mt:hover{text-decoration:underline}
+.plan .ask{color:var(--soft);font-size:14px;margin-top:2px}
+.bar{height:10px;background:var(--rule);border-radius:5px;overflow:hidden;margin-top:6px;width:100%;min-width:80px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar.r i{background:var(--brick)}
+.meter{font-size:14px;color:var(--soft)}
+.verdict{border-left:2px solid var(--line);padding-left:20px}
+.verdict .big{font-size:44px;font-weight:800;line-height:1}
+.verdict h3{margin-top:0}
+@media(max-width:860px){.verdict{border-left:0;padding-left:0;border-top:2px solid var(--line);padding-top:18px}}
+@media(max-width:640px){.plan thead{display:none}.plan tr{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--rule)}.plan td{border:0;padding:4px 8px}.plan td.n{grid-row:span 2}.plan td.d{grid-column:2/4}}
+/* module */
+.mhead{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.fiche{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+.fiche>.full{grid-column:1/-1}
+@media(max-width:900px){.fiche{grid-template-columns:minmax(0,1fr)}}
+.key{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:14px 16px;margin:10px 0 14px}
+.key b.t{display:block;color:var(--brick);margin-bottom:4px}
+.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;background:var(--panel);border:1px solid var(--rule);padding:10px 14px;border-radius:6px;margin:8px 0 12px;overflow-x:auto;white-space:nowrap}
+table.t{border-collapse:collapse;width:100%;background:var(--panel);font-size:15px;margin:8px 0 14px}
+.t th,.t td{border:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+.t th{font-weight:700}
+ol.steps,ul.l{padding-left:22px;margin:6px 0 14px}
+ol.steps li,ul.l li{margin-bottom:6px;max-width:70ch}
+.warn{border:2px solid var(--brick);border-radius:6px;padding:14px 16px;background:var(--kobg);margin:12px 0}
+.warn b.t{color:var(--brick);display:block;margin-bottom:4px}
+.demo{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:14px;margin:10px 0 16px}
+.demo label{font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--brick)}
+.read{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;margin-top:6px}
+.read b{font-size:20px}
+svg{display:block;max-width:100%}
+.gd .row{display:grid;grid-template-columns:34px 70px minmax(0,1fr) 74px;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+.gd .row span.b{height:14px;background:var(--ink);border-radius:3px}
+.gd .row span.b.x{background:var(--brick)}
+/* QCM */
+.quiz{max-width:780px}
+.prog{font-size:14px;color:var(--soft);margin-bottom:6px}
+.q{font-size:20px;font-weight:700;line-height:1.3;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font-weight:500;border-width:2px;border-color:var(--rule);display:flex;gap:10px}
+.opts button .lt{font-weight:800;color:var(--soft);flex:none;width:18px}
+.opts button.ok{border-color:var(--ok);background:var(--okbg)}
+.opts button.ko{border-color:var(--brick);background:var(--kobg)}
+.expl{margin-top:14px;padding:12px 14px;border-left:4px solid var(--ink);background:var(--panel)}
+.expl.okk{border-color:var(--ok)}.expl.koo{border-color:var(--brick)}
+.nav2{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.score{font-size:56px;font-weight:800;line-height:1}
+/* oral */
+.card{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:20px;max-width:820px}
+.card .q{font-size:22px}
+.tip{color:var(--soft);font-size:15px}
+.ans{margin-top:16px;border-top:1px solid var(--rule);padding-top:14px}
+.kw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.kw label{display:flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:20px;padding:6px 12px;font-size:15px;cursor:pointer;min-height:40px}
+.kw input{width:18px;height:18px;accent-color:var(--ok)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid currentColor;margin-left:6px;vertical-align:middle}
+.tag.ok{color:var(--ok)}.tag.ko{color:var(--brick)}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--rule)}
+@media(prefers-reduced-motion:no-preference){.opts button,.bar i{transition:background .15s,width .3s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <span class="brand">Révision ML</span>
+    <nav id="nav" aria-label="Modules"></nav>
+  </div>
+</header>
+<main class="band"><div class="wrap" id="app"><h1>Révision ML pour l'oral</h1><p class="lead">Chargement du cours…</p></div></main>
+<footer class="band"><div class="wrap">Contenu tiré de tes supports : PDF « Maths pour le ML », cours pptx, notebooks calcul matriciel, immobilier et First_ML_model_challenge. Ta progression reste dans ce navigateur.</div></footer>
+
+<script>
+{
+/* ============ CONTENU ============ */
+const M = [
+{
+id:'m1', t:'Produit scalaire et cosinus', ask:'Intuition, lien direction ↔ cosinus, usage dans un RAG',
+fiche:`
+<div>
+<h3>Le calcul</h3>
+<p>On multiplie les composantes deux à deux, puis on additionne. Deux vecteurs entrent, <b>un seul nombre</b> sort.</p>
+<div class="f">a · b = a₁b₁ + a₂b₂ + … + aₙbₙ</div>
+<p>Exemple : (3, 4) · (4, 3) = 3×4 + 4×3 = <b>24</b>.</p>
+<h3>L'intuition : l'ombre</h3>
+<div class="f">a · b = ‖a‖ × ‖b‖ × cos θ</div>
+<p>Une lampe au-dessus de b : a projette une <b>ombre</b> sur b, de longueur ‖a‖ cos θ. Le produit scalaire = cette ombre × la longueur de b. Il répond à : <i>quelle part de a va dans la direction de b ?</i></p>
+<div class="demo" id="dotdemo">
+  <label for="ang">Angle θ entre a et b : <span id="angv">30</span>°</label>
+  <input type="range" id="ang" min="0" max="180" value="30">
+  <label for="lena">Longueur de a : <span id="lenv">3</span></label>
+  <input type="range" id="lena" min="1" max="5" step="0.5" value="3">
+  <svg id="dotsvg" viewBox="0 0 340 190" role="img" aria-label="Deux vecteurs et l'ombre de a sur b"></svg>
+  <div class="read" id="dotread"></div>
+</div>
+</div>
+<div>
+<h3>Direction et cosinus</h3>
+<p>Les longueurs sont toujours positives : <b>le signe du produit scalaire vient uniquement du cosinus</b>, donc de l'angle.</p>
+<div class="scroll"><table class="t"><thead><tr><th>Angle θ</th><th>cos θ</th><th>a · b</th><th>Lecture</th></tr></thead><tbody>
+<tr><td>0°</td><td>1</td><td>positif, maximal</td><td>même direction</td></tr>
+<tr><td>0° à 90°</td><td>0 à 1</td><td>positif</td><td>directions proches</td></tr>
+<tr><td>90°</td><td>0</td><td>nul</td><td>perpendiculaires</td></tr>
+<tr><td>90° à 180°</td><td>−1 à 0</td><td>négatif</td><td>plutôt opposés</td></tr>
+<tr><td>180°</td><td>−1</td><td>négatif, minimal</td><td>opposés</td></tr>
+</tbody></table></div>
+<div class="f">cos θ = (a · b) / (‖a‖ × ‖b‖)</div>
+<p>En divisant par les longueurs, on garde <b>la direction pure</b>. Exemple : ‖(3,4)‖ = 5, donc cos θ = 24/25 = 0,96, θ ≈ 16° : presque alignés.</p>
+<div class="key"><b class="t">À retenir</b>(1, 1) et (100, 100) : produit scalaire = 200, cosinus = 1. Le produit scalaire grandit avec la longueur ; le cosinus, non.</div>
+<h3>Dans un RAG</h3>
+<ol class="steps">
+<li>On découpe les documents en morceaux (<i>chunks</i>) et on transforme chacun en vecteur : un <b>embedding</b>, une liste de nombres qui résume le sens du texte.</li>
+<li>On transforme la question de l'utilisateur en embedding, avec le même modèle.</li>
+<li>On calcule la <b>similarité cosinus</b> entre la question et chaque chunk.</li>
+<li>On garde les k chunks les plus proches (<i>top-k</i>) et on les met dans le prompt du LLM comme contexte.</li>
+</ol>
+<p>Pourquoi le cosinus ? Il compare le <b>sens</b> des textes, pas leur longueur : un long paragraphe ne gagne pas juste parce que son vecteur est plus long. Si les embeddings sont normalisés (longueur 1), produit scalaire = cosinus, et c'est plus rapide à calculer.</p>
+<h3>Ailleurs en ML</h3>
+<ul class="l">
+<li>Prédiction d'un modèle linéaire : <code>ŷ = w · x + b</code>. Ex. w = (2, −1), x = (3, 1), b = 0,5 → ŷ = 5,5.</li>
+<li>Classification linéaire : le signe de w · x + b dit de quel côté de la frontière on est.</li>
+<li>Transformers : l'attention compare requête · clé.</li>
+</ul>
+</div>
+<div class="full"><pre><code>import numpy as np
+a, b = np.array([3, 4]), np.array([4, 3])
+a @ b                                              # 24
+a @ b / (np.linalg.norm(a) * np.linalg.norm(b))    # 0.96</code></pre></div>`,
+qcm:[
+{q:'Combien vaut (1, 2, 3) · (4, −5, 6) ?',o:['12','32','−12','0'],a:0,e:'4 − 10 + 18 = 12. On multiplie terme à terme puis on additionne.'},
+{q:'Le produit scalaire de deux vecteurs non nuls vaut 0. Que peux-tu en dire ?',o:['Ils sont perpendiculaires (θ = 90°)','Ils vont dans la même direction','Ils sont opposés','L\'un des deux a une longueur nulle'],a:0,e:'cos 90° = 0. Exemple : (2, 3) · (−3, 2) = −6 + 6 = 0.'},
+{q:'L\'angle entre a et b vaut 120°. Le signe de a · b est…',o:['négatif','positif','nul','impossible à savoir sans les longueurs'],a:0,e:'Entre 90° et 180°, cos θ est négatif. Les longueurs sont positives, donc le signe vient du cosinus.'},
+{q:'(1, 1) et (100, 100) : que valent produit scalaire et cosinus ?',o:['200 et 1','2 et 1','200 et 0,5','2 et 0,01'],a:0,e:'1×100 + 1×100 = 200. Même direction donc cos = 1. Le produit scalaire dépend de la longueur, pas le cosinus.'},
+{q:'Pourquoi un RAG utilise-t-il la similarité cosinus pour chercher des passages ?',o:['Elle compare le sens des textes sans dépendre de la longueur des vecteurs','Elle donne toujours un nombre entre 0 et 1','Elle favorise les textes les plus longs','Elle évite de calculer des embeddings'],a:0,e:'Le cosinus ne garde que la direction. Il varie entre −1 et 1 (pas 0 et 1).'},
+{q:'Dans un RAG, à quoi sert le calcul de similarité ?',o:['Retrouver les chunks les plus proches de la question pour les donner au LLM','Entraîner le LLM sur les documents','Traduire la question en anglais','Compter les mots communs'],a:0,e:'Étapes : embedding de la question → similarité avec chaque chunk → top-k → contexte du prompt.'},
+{q:'Angle entre (1, 0) et (1, 1) ?',o:['45°','90°','30°','60°'],a:0,e:'cos θ = 1 / (1 × √2) ≈ 0,707 → θ = 45°.'},
+{q:'w = (2, −1), x = (3, 1), b = 0,5. Que vaut ŷ = w · x + b ?',o:['5,5','7,5','6','4,5'],a:0,e:'2×3 + (−1)×1 + 0,5 = 6 − 1 + 0,5 = 5,5.'},
+{q:'Deux embeddings normalisés (longueur 1) : leur produit scalaire est égal…',o:['à leur cosinus','à 1 toujours','à la somme de leurs composantes','à 0'],a:0,e:'a·b = ‖a‖‖b‖cos θ = 1×1×cos θ. C\'est pour ça que les bases vectorielles normalisent souvent.'},
+{q:'cos θ = 0,96. Les vecteurs sont…',o:['presque alignés (θ ≈ 16°)','perpendiculaires','opposés','impossible à dire'],a:0,e:'Un cosinus proche de 1 = angle proche de 0°.'}
+],
+oral:[
+{q:'Explique le produit scalaire à quelqu\'un qui n\'a jamais fait de maths.',r:'C\'est une opération qui prend deux vecteurs et donne un seul nombre : on multiplie les composantes deux à deux puis on additionne. Ce nombre mesure à quel point les deux vecteurs vont dans le même sens. Image : une lampe au-dessus de b, a projette une ombre sur b ; le produit scalaire, c\'est la longueur de cette ombre multipliée par la longueur de b.',k:['multiplier puis additionner','un seul nombre','même sens','ombre / projection']},
+{q:'Quelle est la relation entre la direction d\'un vecteur et le cosinus ?',r:'a · b = ‖a‖‖b‖cos θ. Les longueurs sont positives, donc le signe dépend uniquement de cos θ, c\'est-à-dire de l\'angle. cos = 1 : même direction ; 0 : perpendiculaires ; −1 : opposés. En divisant le produit scalaire par les deux longueurs, on obtient la similarité cosinus, qui mesure la direction pure, sans l\'effet de la longueur.',k:['cos θ','signe vient de l\'angle','1 / 0 / −1','indépendant de la longueur']},
+{q:'Comment un système RAG utilise-t-il le produit scalaire ?',r:'1) On découpe les documents en chunks et on calcule un embedding pour chacun. 2) On calcule l\'embedding de la question. 3) On mesure la similarité cosinus (produit scalaire normalisé) entre la question et chaque chunk. 4) On garde les k plus proches et on les injecte dans le prompt du LLM, qui répond en s\'appuyant dessus. Le cosinus compare le sens des textes, pas leur longueur.',k:['embedding','chunks','similarité cosinus','top-k','contexte du LLM']},
+{q:'Deux vecteurs ont un très grand produit scalaire. Sont-ils forcément proches en direction ?',r:'Non. Le produit scalaire grandit avec la longueur des vecteurs. (1, 1) · (100, 100) = 200 alors que l\'angle est le même qu\'entre (1, 1) et (2, 2). Pour comparer seulement la direction, on divise par les longueurs : c\'est le cosinus.',k:['dépend de la longueur','exemple chiffré','normaliser','cosinus']},
+{q:'Où retrouve-t-on le produit scalaire dans un modèle de ML ?',r:'Dans toute prédiction linéaire : ŷ = w · x + b, chaque poids pondère sa variable. La régression logistique applique une sigmoïde à w · x + b. Avec plusieurs exemples, X @ w fait un produit scalaire par ligne. On le retrouve aussi dans la similarité d\'embeddings (RAG) et dans l\'attention des transformers (requête · clé).',k:['ŷ = w·x + b','poids','régression logistique','attention']}
+]
+},
+{
+id:'m2', t:'Systèmes d\'équations linéaires', ask:'Représenter (équations, géométrie, Ax = b) et résoudre',
+fiche:`
+<div>
+<h3>Trois façons de représenter un système</h3>
+<ol class="steps">
+<li><b>Les équations</b> : 2x + y = 5 et x − y = 1.</li>
+<li><b>La géométrie</b> : chaque équation est une droite ; la solution est le point où elles se croisent.</li>
+<li><b>La forme matricielle Ax = b</b> : celle qu'utilisent NumPy et les bibliothèques de ML.</li>
+</ol>
+<div class="f">A = [[2, 1], [1, −1]]   x = (x, y)   b = (5, 1)</div>
+<p>Chaque ligne de Ax est un <b>produit scalaire</b> : (2, 1) · (x, y) = 5. Lien direct avec le module 1.</p>
+<h3>Résoudre par élimination</h3>
+<ol class="steps">
+<li>On additionne les deux équations : y disparaît, 3x = 6, donc x = 2.</li>
+<li>On remplace : 2 − y = 1, donc y = 1.</li>
+<li>On vérifie : 2×2 + 1 = 5 ✓ et 2 − 1 = 1 ✓.</li>
+</ol>
+<h3>Combien de solutions ?</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Droites</th><th>Solutions</th><th>Déterminant</th></tr></thead><tbody>
+<tr><td>sécantes</td><td>une seule</td><td>det ≠ 0</td></tr>
+<tr><td>parallèles</td><td>aucune</td><td>det = 0</td></tr>
+<tr><td>confondues</td><td>une infinité</td><td>det = 0</td></tr>
+</tbody></table></div>
+<div class="f">det [[a, b], [c, d]] = ad − bc</div>
+<p>Ici det = 2×(−1) − 1×1 = −3 ≠ 0 → solution unique. Si det ≠ 0, A est inversible et <b>x = A⁻¹b</b>.</p>
+</div>
+<div>
+<h3>Exercice type : le mélange de cafés</h3>
+<p>Colombien à 10 $/kg, éthiopien à 15 $/kg. On veut 30 kg à 12 $/kg. Inconnues : c et e (en kg).</p>
+<div class="f">c + e = 30<br>10c + 15e = 360   (30 × 12)</div>
+<p>A = [[1, 1], [10, 15]], b = (30, 360). c = 30 − e → 300 − 10e + 15e = 360 → <b>e = 12, c = 18</b>.</p>
+<h3>Exercice type : prix de deux produits</h3>
+<p>Lundi 8 A + 3 B = 1500 ; mardi 7 A + 9 B = 1800. A = [[8, 3], [7, 9]], det = 72 − 21 = 51 ≠ 0 → p<sub>A</sub> ≈ 158,82, p<sub>B</sub> ≈ 76,47.</p>
+<h3>Le lien avec un modèle : l'immobilier</h3>
+<p>4 appartements, 3 features (surface, chambres, étages) + une <b>colonne de 1</b> pour l'ordonnée à l'origine θ₀. On résout <b>Xθ = y</b> : 4 équations, 4 inconnues → θ = X⁻¹y ≈ (74,1 ; 0,137 ; −10,7 ; 95,9). Le prix d'un 5ᵉ appartement = x<sub>5</sub> · θ ≈ 526 k$ (encore un produit scalaire).</p>
+<div class="key"><b class="t">Le vrai cas en ML</b>Plus de données que de paramètres, avec du bruit → aucune solution exacte (le 5ᵉ appartement coûte 700 k$, pas 526). On cherche la droite qui minimise l'erreur : les <b>moindres carrés</b>, XᵀXθ = Xᵀy.</div>
+<h3>Pourquoi ne pas toujours résoudre directement ?</h3>
+<ul class="l">
+<li><b>Le coût</b> : il croît environ comme le cube du nombre de paramètres.</li>
+<li><b>La non-linéarité</b> : un réseau de neurones n'a pas de formule directe.</li>
+</ul>
+<p>D'où la descente de gradient (module 3).</p>
+</div>
+<div class="full"><pre><code>A = np.array([[1, 1], [10, 15]]); b = np.array([30, 360])
+np.linalg.solve(A, b)          # [18., 12.]  (plus stable que inv(A) @ b)
+np.linalg.lstsq(X, y, rcond=None)[0]   # moindres carrés si pas de solution exacte</code></pre></div>`,
+qcm:[
+{q:'Solution de 2x + y = 5 et x − y = 1 ?',o:['(2, 1)','(1, 3)','(3, −1)','(1, 2)'],a:0,e:'En additionnant : 3x = 6, x = 2, puis y = 1.'},
+{q:'Forme Ax = b de 3x + 2y = 12 et x − y = −1 ?',o:['A = [[3, 2], [1, −1]], b = (12, −1)','A = [[3, 1], [2, −1]], b = (12, −1)','A = [[3, 2], [1, 1]], b = (12, 1)','A = [[12, −1]], b = (3, 2)'],a:0,e:'Chaque ligne de A = les coefficients d\'une équation, dans l\'ordre des inconnues. Solution : x = 2, y = 3.'},
+{q:'Combien de solutions pour x + y = 2 et 2x + 2y = 5 ?',o:['Aucune','Une','Une infinité','Deux'],a:0,e:'En divisant la 2ᵉ par 2 : x + y = 2,5, contradiction. Droites parallèles.'},
+{q:'det [[2, 1], [1, −1]] = ?',o:['−3','3','−1','1'],a:0,e:'ad − bc = 2×(−1) − 1×1 = −3.'},
+{q:'Si det(A) = 0, alors…',o:['pas de solution unique (aucune ou une infinité)','une solution unique','A⁻¹ existe','le système est faux'],a:0,e:'det = 0 → A n\'est pas inversible : droites parallèles ou confondues.'},
+{q:'Café : 30 kg à 12 $/kg avec colombien (10 $) et éthiopien (15 $). Combien de colombien ?',o:['18 kg','12 kg','15 kg','20 kg'],a:0,e:'c + e = 30 et 10c + 15e = 360 → e = 12, c = 18.'},
+{q:'Dans l\'exercice immobilier, pourquoi ajouter une colonne de 1 à X ?',o:['Pour l\'ordonnée à l\'origine θ₀ (intercept)','Pour normaliser les données','Pour rendre X carrée par hasard','Pour éviter les valeurs manquantes'],a:0,e:'θ₀ × 1 = θ₀ : le prix de base, indépendant des features.'},
+{q:'Plus d\'équations que d\'inconnues, avec des données bruitées. Que fait-on ?',o:['Moindres carrés : minimiser l\'erreur','On supprime des lignes jusqu\'à avoir un carré','On inverse X directement','Il n\'y a rien à faire'],a:0,e:'Pas de solution exacte → on cherche le meilleur compromis, XᵀXθ = Xᵀy.'},
+{q:'Chaque ligne du produit Ax est…',o:['un produit scalaire entre une ligne de A et x','une somme de matrices','un déterminant','une dérivée'],a:0,e:'(2, 1) · (x, y) = 2x + y. Le module 1 et le module 2 se rejoignent.'},
+{q:'Pourquoi un réseau de neurones ne se résout pas avec Ax = b ?',o:['Il est non linéaire et a trop de paramètres','Il n\'a pas de paramètres','NumPy ne sait pas faire','Les données sont toujours manquantes'],a:0,e:'Coût ~ n³ et non-linéarité → on approche les paramètres pas à pas (descente de gradient).'}
+],
+oral:[
+{q:'Mets ce problème en équations puis sous forme Ax = b : colombien à 10 $/kg, éthiopien à 15 $/kg, on veut 30 kg à 12 $/kg.',r:'Inconnues c et e en kg. Quantité : c + e = 30. Prix : 10c + 15e = 30 × 12 = 360. A = [[1, 1], [10, 15]], x = (c, e), b = (30, 360). det = 15 − 10 = 5 ≠ 0 → solution unique : c = 30 − e, 300 + 5e = 360, e = 12, c = 18. En Python : np.linalg.solve(A, b).',k:['définir les inconnues','deux équations','matrice A et vecteur b','déterminant ≠ 0','e = 12, c = 18']},
+{q:'Quelles sont les trois façons de représenter un système linéaire ?',r:'1) Les équations. 2) La géométrie : chaque équation est une droite (un plan en 3D), la solution est leur intersection. 3) La forme matricielle Ax = b, où chaque ligne de A contient les coefficients d\'une équation ; c\'est la forme utilisée par NumPy. Chaque ligne de Ax est un produit scalaire.',k:['équations','droites qui se croisent','Ax = b','produit scalaire']},
+{q:'Combien de solutions peut avoir un système linéaire ? Comment le savoir ?',r:'Une seule (droites sécantes), aucune (parallèles) ou une infinité (confondues). Pour une matrice carrée, le déterminant tranche : det ≠ 0 → solution unique et A inversible. det = 0 → aucune ou une infinité. Exemple : x + y = 2 et 2x + 2y = 5 n\'a aucune solution.',k:['une / aucune / infinité','sécantes / parallèles / confondues','déterminant','inversible']},
+{q:'Dans l\'exercice immobilier, que représentent X, y et θ ?',r:'X : la matrice des features, une ligne par appartement (surface, chambres, étages), plus une colonne de 1 pour l\'intercept. y : le vecteur des prix (la cible). θ : les coefficients inconnus du modèle linéaire. On résout Xθ = y, donc θ = X⁻¹y. Puis on prédit un nouveau prix avec x_nouveau · θ.',k:['features','cible','coefficients','colonne de 1','θ = X⁻¹y']},
+{q:'Pourquoi, en ML, on ne résout presque jamais Ax = b directement ?',r:'1) Il y a plus de données que de paramètres et du bruit : pas de solution exacte, on prend les moindres carrés. 2) Le coût de la résolution directe grandit comme le cube du nombre de paramètres. 3) Les modèles non linéaires (réseaux de neurones) n\'ont pas de formule directe. On utilise alors la descente de gradient, guidée par les dérivées.',k:['bruit','moindres carrés','coût','non linéaire','descente de gradient']}
+]
+},
+{
+id:'m3', t:'Dérivées et descente de gradient', ask:'Sens d\'une dérivée = 0, < 0, > 0 ; diriger le modèle',
+fiche:`
+<div>
+<div class="key"><b class="t">La réponse attendue par le prof</b>Les dérivées servent principalement à <b>diriger le modèle pour qu'il trouve ses paramètres</b> : elles disent dans quel sens et de combien corriger chaque paramètre pour faire baisser l'erreur.</div>
+<h3>Ce qu'est une dérivée</h3>
+<p>La pente d'une fonction en un point. Pour un modèle : <i>si j'augmente un peu ce paramètre, l'erreur monte ou descend, et de combien ?</i></p>
+<div class="f">f(w + h) ≈ f(w) + f′(w) × h</div>
+<p>Si f′(w) = −4, augmenter w de 0,01 fait baisser f d'environ 0,04.</p>
+<h3>Le sens du signe</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Dérivée</th><th>Quand w augmente, l'erreur…</th><th>Action sur w</th></tr></thead><tbody>
+<tr><td><b>f′ &lt; 0</b></td><td>diminue (le minimum est à droite)</td><td>augmenter w</td></tr>
+<tr><td><b>f′ &gt; 0</b></td><td>augmente (le minimum est à gauche)</td><td>diminuer w</td></tr>
+<tr><td><b>f′ = 0</b></td><td>ne bouge pas : point plat</td><td>ne plus bouger</td></tr>
+</tbody></table></div>
+<p><b>Règle :</b> on se déplace toujours dans le sens <b>opposé</b> au signe de la dérivée. La valeur absolue dit à quel point la pente est forte.</p>
+<div class="warn"><b class="t">Piège : dérivée nulle ≠ meilleur modèle</b>Un point plat peut être un minimum global, un minimum local (il existe mieux ailleurs), un maximum ou un plateau / point selle. Les erreurs convexes (forme de bol, comme en régression linéaire) n'ont que des minimums globaux ; les réseaux de neurones, non.</div>
+<h3>Règles de calcul</h3>
+<div class="scroll"><table class="t"><tbody>
+<tr><td>Constante</td><td>(c)′ = 0</td></tr>
+<tr><td>Puissance</td><td>(wⁿ)′ = n wⁿ⁻¹ → (w³)′ = 3w²</td></tr>
+<tr><td>Somme</td><td>(u + v)′ = u′ + v′</td></tr>
+<tr><td>Chaîne</td><td>((wx − y)²)′ = 2(wx − y) × x</td></tr>
+</tbody></table></div>
+<p>La dérivée en chaîne, appliquée couche par couche, c'est la <b>rétropropagation</b>. Avec plusieurs paramètres, on dérive par rapport à chacun : le <b>gradient</b> est le vecteur de ces dérivées partielles.</p>
+</div>
+<div>
+<h3>La descente de gradient</h3>
+<div class="f">w ← w − η × ∂L/∂w</div>
+<p>Le <b>signe moins</b> applique la règle tout seul : dérivée négative → w augmente ; positive → w diminue ; nulle → w ne bouge plus. η (le <i>taux d'apprentissage</i>) règle la longueur du pas.</p>
+<div class="demo gd">
+  <label for="eta">Minimiser f(w) = (w − 3)², départ w = 0. η = <span id="etav">0.10</span></label>
+  <input type="range" id="eta" min="0.01" max="1.1" step="0.01" value="0.1">
+  <div id="gdrows"></div>
+  <p id="gdverdict" style="margin:8px 0 0;font-weight:700"></p>
+</div>
+<p>Pas 1 : f′(0) = 2(0 − 3) = −6 → w = 0 − 0,1 × (−6) = 0,6. Les pas rétrécissent en approchant du minimum car la pente s'adoucit.</p>
+<div class="scroll"><table class="t"><thead><tr><th>Courbe d'erreur</th><th>Cause</th><th>Correction</th></tr></thead><tbody>
+<tr><td>baisse très lentement</td><td>η trop petit</td><td>augmenter η</td></tr>
+<tr><td>oscille</td><td>η un peu trop grand</td><td>réduire η</td></tr>
+<tr><td>explose</td><td>η beaucoup trop grand</td><td>diviser η par 10</td></tr>
+<tr><td>stagne haut</td><td>minimum local, plateau, modèle trop simple</td><td>changer d'initialisation, d'optimiseur ou de modèle</td></tr>
+</tbody></table></div>
+<h3>Pourquoi l'opposé du gradient ? (lien module 1)</h3>
+<p>En bougeant dans une direction u, ΔL ≈ ∇L · u = ‖∇L‖‖u‖cos θ. La baisse est maximale quand cos θ = −1, donc à 180° du gradient.</p>
+<h3>Sur combien d'exemples ?</h3>
+<p><b>Batch</b> (tout le jeu, précis mais lent), <b>SGD</b> (1 exemple, rapide mais bruité), <b>mini-batch</b> (quelques dizaines, le compromis courant). Adam adapte le pas de chaque paramètre.</p>
+</div>
+<div class="full"><pre><code>w, b, eta = 0.0, 0.0, 0.05
+for _ in range(1000):
+    erreur = (w * x + b) - y            # 1. prédire, 2. mesurer l'erreur
+    grad_w = 2 * np.mean(erreur * x)    # 3. gradient
+    grad_b = 2 * np.mean(erreur)
+    w -= eta * grad_w; b -= eta * grad_b  # 4. corriger  → w ≈ 1.5, b ≈ 1.667</code></pre></div>`,
+qcm:[
+{q:'f′(w) < 0 au point actuel. Pour réduire l\'erreur, il faut…',o:['augmenter w','diminuer w','ne plus bouger','changer de modèle'],a:0,e:'Pente négative : l\'erreur baisse quand w augmente, le minimum est à droite.'},
+{q:'f′(w) = 0. Que peux-tu affirmer ?',o:['C\'est un point plat : peut-être un minimum, peut-être un minimum local, un maximum ou un plateau','C\'est forcément le meilleur modèle','L\'erreur vaut 0','Le taux d\'apprentissage est trop grand'],a:0,e:'Dérivée nulle = pente nulle, pas forcément le minimum global.'},
+{q:'f(w) = (w − 5)². Que vaut f′(8) et que fait-on ?',o:['6 : diminuer w','−6 : augmenter w','3 : diminuer w','0 : ne plus bouger'],a:0,e:'f′(w) = 2(w − 5) → f′(8) = 6 > 0 → diminuer w.'},
+{q:'L = (wx − y)², x = 2, y = 10, w = 3, η = 0,1. Nouveau w ?',o:['4,6','1,4','3,16','2,2'],a:0,e:'dL/dw = 2(6 − 10) × 2 = −16 → w = 3 − 0,1 × (−16) = 4,6.'},
+{q:'L\'erreur augmente à chaque itération et finit par exploser. Cause probable ?',o:['η beaucoup trop grand','η trop petit','Trop de données','Le modèle a convergé'],a:0,e:'Les pas dépassent le minimum de plus en plus loin. On divise η par 10.'},
+{q:'L\'erreur baisse, mais très lentement. Que fais-tu ?',o:['Augmenter η','Réduire η','Arrêter l\'entraînement','Supprimer le signe moins'],a:0,e:'η trop petit = pas minuscules.'},
+{q:'Dans w ← w − η ∂L/∂w, à quoi sert le signe moins ?',o:['À aller automatiquement dans le sens opposé à la pente','À rendre w toujours négatif','À inverser la cible','À rien, c\'est une convention'],a:0,e:'Dérivée négative → −η×négatif = positif → w augmente. Aucun « if » nécessaire.'},
+{q:'Dérivée de w³ ?',o:['3w²','w²','3w³','3'],a:0,e:'Règle de la puissance : (wⁿ)′ = n wⁿ⁻¹.'},
+{q:'La dérivée en chaîne, appliquée couche par couche, s\'appelle…',o:['la rétropropagation (backpropagation)','la régularisation','la normalisation','le one-hot encoding'],a:0,e:'C\'est ce que PyTorch et TensorFlow automatisent.'},
+{q:'Qu\'est-ce que le gradient ?',o:['Le vecteur des dérivées partielles de l\'erreur par rapport à chaque paramètre','La valeur de l\'erreur','Le taux d\'apprentissage','La moyenne des features'],a:0,e:'∇L = (∂L/∂w, ∂L/∂b). Chaque composante dit comment corriger un paramètre.'},
+{q:'f′(w) = −4. Si on augmente w de 0,01, f…',o:['baisse d\'environ 0,04','monte d\'environ 0,04','baisse de 4','ne change pas'],a:0,e:'f(w + h) ≈ f(w) + f′(w)h = f(w) − 0,04.'}
+],
+oral:[
+{q:'Que signifie une dérivée positive, négative ou nulle ? Donne un exemple.',r:'La dérivée est la pente de l\'erreur par rapport à un paramètre. Positive : l\'erreur augmente si w augmente → on diminue w. Négative : l\'erreur baisse si w augmente → on augmente w. Nulle : point plat → on ne bouge plus. Exemple f(w) = (w − 3)² : f′(0) = −6 → augmenter w ; f′(5) = 4 → diminuer ; f′(3) = 0 → minimum.',k:['pente','sens opposé au signe','point plat','exemple chiffré']},
+{q:'À quoi servent les dérivées en Machine Learning ?',r:'Principalement à diriger le modèle pour qu\'il trouve ses paramètres. Le modèle mesure son erreur (la loss) ; la dérivée de la loss par rapport à chaque paramètre dit dans quel sens et de combien le corriger. La descente de gradient applique w ← w − η ∂L/∂w des milliers de fois jusqu\'à ce que l\'erreur cesse de baisser.',k:['diriger le modèle','paramètres','loss','sens et ampleur','descente de gradient']},
+{q:'En fin d\'entraînement la dérivée vaut 0. Le modèle a-t-il forcément trouvé les meilleurs paramètres ?',r:'Non. Une dérivée nulle signale seulement un point plat : ça peut être un minimum global, mais aussi un minimum local, un maximum ou un plateau / point selle. Et il faut que toutes les dérivées partielles soient nulles, pas une seule. C\'est garanti pour une erreur convexe (régression linéaire, forme de bol), pas pour un réseau de neurones.',k:['non','minimum local','plateau / point selle','convexe']},
+{q:'Fais un pas de descente de gradient à la main : f(w) = (w − 3)², w = 0, η = 0,1.',r:'f′(w) = 2(w − 3), donc f′(0) = −6. w ← w − η f′(w) = 0 − 0,1 × (−6) = 0,6. L\'erreur passe de 9 à (0,6 − 3)² = 5,76. Pas suivant : f′(0,6) = −4,8, w = 1,08. La dérivée reste négative donc w monte vers 3, et les pas rétrécissent.',k:['calculer f′','w − η f′','0,6','l\'erreur baisse']},
+{q:'Ta courbe d\'erreur oscille, puis sur un autre essai elle explose. Que se passe-t-il ?',r:'Le taux d\'apprentissage η est trop grand : les pas dépassent le minimum. Oscille = un peu trop grand → réduire η. Explose = beaucoup trop grand → le diviser par 10. À l\'inverse, si elle baisse très lentement, η est trop petit. Si elle stagne haut : minimum local, plateau ou modèle trop simple.',k:['taux d\'apprentissage','trop grand','réduire η','trop petit = lent']}
+]
+},
+{
+id:'m4', t:'Workflow ML : préparer, entraîner, évaluer', ask:'Scaling, OneHotEncoder, split, valeurs manquantes',
+fiche:`
+<div>
+<h3>Quel type de problème ?</h3>
+<ul class="l">
+<li><b>Supervisé</b> : on a la bonne réponse (labels). <b>Régression</b> = prédire un nombre (prix). <b>Classification</b> = prédire une catégorie (spam, type de client).</li>
+<li><b>Non supervisé</b> : pas de labels, on cherche des groupes (clustering, segmentation clients).</li>
+<li><b>Renforcement</b> : un agent apprend par essais et récompenses (jeux).</li>
+</ul>
+<h3>Le workflow en 9 étapes</h3>
+<ol class="steps">
+<li><b>Explorer</b> : <code>.info()</code> (types, valeurs manquantes), <code>.describe()</code>, boxplot pour les outliers.</li>
+<li><b>Nettoyer</b> : doublons, colonnes inutiles (identifiant), erreurs (prix négatif). Un outlier n'est supprimé que si c'est une erreur.</li>
+<li><b>Séparer X et y</b> : features et cible.</li>
+<li><b>Split train / test</b> avec <code>train_test_split</code> (ex. 70/30, <code>stratify=y</code>, <code>random_state</code>).</li>
+<li><b>Valeurs manquantes</b> : moyenne si distribution normale, médiane si outliers, mode pour du texte. Colonne trop vide (> ~40 %) → la supprimer.</li>
+<li><b>Encoder</b> le texte en nombres.</li>
+<li><b>Scaler</b> les nombres.</li>
+<li><b>Entraîner</b> (<code>fit</code> sur X_train) puis <b>évaluer</b> sur X_test, contre une <b>baseline</b>.</li>
+<li><b>Prédire</b> de nouvelles données avec <b>exactement</b> les mêmes transformations.</li>
+</ol>
+<div class="warn"><b class="t">La règle d'or : fit sur le train uniquement</b><code>fit_transform</code> sur X_train, puis seulement <code>transform</code> sur X_test et les nouvelles données. Sinon, des infos du test (sa moyenne, ses catégories) fuient dans l'entraînement : c'est la <b>fuite de données</b> (<i>data leakage</i>), et le score de test devient trop optimiste.</div>
+</div>
+<div>
+<h3>Encoding : du texte vers des nombres</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Situation</th><th>Outil</th></tr></thead><tbody>
+<tr><td>Cible d'une classification</td><td><code>LabelEncoder</code> (0, 1, 2 par ordre alphabétique)</td></tr>
+<tr><td>Feature sans ordre (pays, couleur)</td><td><code>OneHotEncoder</code> : une colonne de 0/1 par catégorie</td></tr>
+<tr><td>Feature avec un ordre (S &lt; M &lt; L)</td><td><code>OrdinalEncoder</code></td></tr>
+</tbody></table></div>
+<p><b>Pourquoi pas 0, 1, 2 pour les pays ?</b> Le modèle croirait que UK (2) > FR (0), un ordre qui n'existe pas. <code>drop='if_binary'</code> : pour une colonne à 2 valeurs (genre), une seule colonne suffit, l'autre serait redondante.</p>
+<h3>Scaling : mettre à la même échelle</h3>
+<p>Sans scaling, une colonne en milliers (prix) pèse plus qu'une colonne en unités (visites), juste à cause de son unité. C'est crucial pour les modèles à <b>distance</b> (KNN) et ceux entraînés par <b>descente de gradient</b> (régression logistique) ; les arbres de décision y sont peu sensibles.</p>
+<div class="scroll"><table class="t"><thead><tr><th>Scaler</th><th>Formule</th><th>Quand</th></tr></thead><tbody>
+<tr><td><code>StandardScaler</code></td><td>(x − moyenne) / écart-type → moyenne 0, écart-type 1</td><td>distribution à peu près normale</td></tr>
+<tr><td><code>MinMaxScaler</code></td><td>ramène entre 0 et 1</td><td>besoin de bornes, algos à distance</td></tr>
+<tr><td><code>RobustScaler</code></td><td>(x − médiane) / IQR</td><td>présence d'outliers</td></tr>
+</tbody></table></div>
+<h3>Deux modèles du cours</h3>
+<p><b>Régression linéaire</b> : ŷ = θ₀ + θ₁x₁ + … ; on cherche les θ qui minimisent la somme des carrés des erreurs (MSE), par descente de gradient. Elle suppose une relation linéaire : vérifier avec un nuage de points ou une matrice de corrélation.</p>
+<p><b>Régression logistique</b> : une classification malgré son nom. La sigmoïde transforme w·x + b en <b>probabilité</b> entre 0 et 1 ; classe 1 si proba ≥ 0,5.</p>
+<h3>Overfitting</h3>
+<p>Le modèle apprend par cœur au lieu de comprendre : score train ≫ score test (ex. 0,99 contre 0,70). Scores train et test proches → pas d'overfitting.</p>
+</div>`,
+qcm:[
+{q:'Prédire le type de client (occasional, frequent, vip) à partir de données étiquetées est…',o:['une classification supervisée multiclasse','une régression','du clustering','de l\'apprentissage par renforcement'],a:0,e:'On connaît la bonne réponse (supervisé), c\'est une catégorie (classification), 3 classes (multiclasse).'},
+{q:'Prédire le prix d\'une maison est…',o:['une régression','une classification binaire','du clustering','un problème non supervisé'],a:0,e:'Cible numérique continue → régression.'},
+{q:'Grouper des clients sans catégories connues est…',o:['du non supervisé (clustering)','une classification','une régression','du renforcement'],a:0,e:'Pas de labels → non supervisé.'},
+{q:'Quelle transformation pour la feature country (fr, it, uk) ?',o:['OneHotEncoder','LabelEncoder','StandardScaler','OrdinalEncoder'],a:0,e:'Pas d\'ordre entre pays → une colonne 0/1 par pays.'},
+{q:'Quelle transformation pour une taille de t-shirt S, M, L ?',o:['OrdinalEncoder','OneHotEncoder','RobustScaler','Aucune'],a:0,e:'Il existe un ordre naturel S < M < L, qu\'on veut garder.'},
+{q:'Pour encoder la cible texte d\'une classification, on utilise…',o:['LabelEncoder','OneHotEncoder','MinMaxScaler','get_dummies sur X'],a:0,e:'Le cours : cible de classification → LabelEncoder.'},
+{q:'Valeurs manquantes dans une colonne numérique avec beaucoup d\'outliers : on remplit avec…',o:['la médiane','la moyenne','le mode','zéro'],a:0,e:'La médiane bouge à peine avec des valeurs extrêmes ; la moyenne, beaucoup.'},
+{q:'Valeurs manquantes dans la colonne gender : on remplit avec…',o:['le mode (valeur la plus fréquente)','la moyenne','la médiane','une valeur aléatoire'],a:0,e:'Catégorie → mode.'},
+{q:'Une colonne est vide à 90 %. Que fais-tu ?',o:['Je la supprime','Je la remplis avec la moyenne','Je la remplis avec le mode','Je la garde telle quelle'],a:0,e:'Remplir reviendrait à inventer la majorité des données.'},
+{q:'Après StandardScaler, chaque colonne a…',o:['une moyenne de 0 et un écart-type de 1','des valeurs entre 0 et 1','une médiane de 0 et un IQR de 1','des valeurs entières'],a:0,e:'z = (x − moyenne) / écart-type.'},
+{q:'Beaucoup d\'outliers dans une feature : quel scaler ?',o:['RobustScaler','StandardScaler','MinMaxScaler','LabelEncoder'],a:0,e:'Il utilise médiane et IQR, peu sensibles aux valeurs extrêmes.'},
+{q:'Sur X_test, on applique le scaler avec…',o:['transform seulement','fit_transform','fit seulement','un nouveau scaler'],a:0,e:'On réutilise la moyenne et l\'écart-type appris sur le train, sinon fuite de données.'},
+{q:'Accuracy train 0,99, test 0,70. Diagnostic ?',o:['Overfitting','Underfitting','Modèle parfait','Fuite de données certaine'],a:0,e:'Le modèle a appris par cœur le train et généralise mal.'},
+{q:'Pourquoi supprimer customer_id des features ?',o:['C\'est un identifiant sans information, le modèle pourrait l\'apprendre par cœur','Il contient des valeurs manquantes','Il est en texte','Il est trop corrélé à la cible'],a:0,e:'Valeurs uniques, aucun lien avec le comportement du client.'},
+{q:'stratify=y dans train_test_split sert à…',o:['garder les mêmes proportions de classes dans train et test','mélanger les colonnes','rendre le split reproductible','équilibrer artificiellement les classes'],a:0,e:'Reproductible = random_state. stratify protège les petites classes (vip = 7 %).'},
+{q:'La régression logistique renvoie…',o:['une probabilité (sigmoïde), puis une classe avec un seuil de 0,5','un prix','un cluster','une distance'],a:0,e:'Malgré son nom, c\'est un algorithme de classification.'}
+],
+oral:[
+{q:'Décris les étapes pour préparer, entraîner et évaluer un modèle prédictif.',r:'1) Explorer (info, describe, boxplot). 2) Nettoyer : doublons, colonnes inutiles, erreurs. 3) Séparer X et y. 4) Split train/test. 5) Remplir les valeurs manquantes. 6) Encoder le texte. 7) Scaler les nombres. Pour 5 à 7 : fit sur le train, transform sur le test. 8) Entraîner sur le train, évaluer sur le test avec une métrique adaptée et une baseline. 9) Prédire les nouvelles données avec les mêmes transformations.',k:['explorer','nettoyer','split train/test','encoder / scaler','fit sur le train','baseline']},
+{q:'Pourquoi un OneHotEncoder et pas simplement 0, 1, 2 pour les pays ?',r:'Un modèle ne calcule qu\'avec des nombres. Si on code FR = 0, IT = 1, UK = 2, il croit que UK > IT > FR et qu\'IT est « entre » les deux, un ordre qui n\'existe pas. Le OneHotEncoder crée une colonne 0/1 par pays : aucune hiérarchie. Si la catégorie a un vrai ordre (S < M < L), on prend un OrdinalEncoder. drop=\'if_binary\' évite une colonne redondante pour une variable à 2 valeurs.',k:['ordre fictif','une colonne par catégorie','OrdinalEncoder si ordre','if_binary']},
+{q:'Qu\'est-ce que le scaling ? Pourquoi le faire ? Quel scaler choisir ?',r:'Mettre les features numériques à la même échelle. Sinon une variable en milliers pèse plus qu\'une variable en unités, juste à cause de l\'unité ; ça fausse les modèles à distance (KNN) et ralentit la descente de gradient. StandardScaler (moyenne 0, écart-type 1) si distribution normale ; RobustScaler (médiane, IQR) avec des outliers ; MinMaxScaler pour ramener entre 0 et 1.',k:['même échelle','unités','KNN / gradient','Standard / Robust / MinMax']},
+{q:'Pourquoi sépare-t-on train et test ? Et pourquoi fit seulement sur le train ?',r:'Pour mesurer si le modèle marche sur des données qu\'il n\'a jamais vues : on révise sur le train, on passe l\'examen sur le test. Les transformations (moyenne d\'imputation, scaler, encodeur) apprennent des statistiques : si on les calcule sur tout le jeu, des infos du test fuient dans l\'entraînement (fuite de données) et le score de test est trop optimiste. Donc fit_transform sur le train, transform sur le test.',k:['données jamais vues','généralisation','fuite de données','fit_transform / transform']},
+{q:'Moyenne ou médiane pour remplir des valeurs manquantes ? Et pour du texte ?',r:'Moyenne si la distribution est à peu près normale. Médiane s\'il y a des outliers ou une distribution asymétrique, car quelques valeurs extrêmes tirent la moyenne mais presque pas la médiane. Pour du texte : le mode. Si la colonne est trop vide (plus de 40 % environ), on la supprime plutôt que d\'inventer des données.',k:['moyenne si normale','médiane si outliers','mode pour catégories','supprimer si trop vide']},
+{q:'Qu\'est-ce que l\'overfitting et comment le repérer ?',r:'Le modèle apprend par cœur les exemples d\'entraînement, y compris le bruit, au lieu de la logique générale. Il est très bon sur le train et mauvais sur de nouvelles données. On le repère par un grand écart entre score train et score test. Remèdes : modèle plus simple, plus de données, moins de features, régularisation, validation croisée.',k:['par cœur','train ≫ test','généraliser','remèdes']}
+]
+},
+{
+id:'m5', t:'Métriques d\'évaluation', ask:'Régression (MSE, RMSE, MAE, R²) et classification (accuracy, precision vs recall)',
+fiche:`
+<div>
+<h3>Régression : la cible est un nombre</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Métrique</th><th>Idée</th><th>À dire à l'oral</th></tr></thead><tbody>
+<tr><td><b>MAE</b></td><td>moyenne des |erreurs|</td><td>même unité que la cible, peu sensible aux grosses erreurs</td></tr>
+<tr><td><b>MSE</b></td><td>moyenne des erreurs²</td><td>punit fort les grosses erreurs ; sert aussi de fonction de coût</td></tr>
+<tr><td><b>RMSE</b></td><td>√MSE</td><td>même unité que la cible, plus lisible que la MSE</td></tr>
+<tr><td><b>R²</b></td><td>part de la variance expliquée</td><td>1 = parfait, 0 = pas mieux que prédire la moyenne ; plus haut = mieux</td></tr>
+</tbody></table></div>
+<p>MAE, MSE, RMSE : <b>plus bas = mieux</b>. R² : <b>plus haut = mieux</b>.</p>
+<h3>Classification : la matrice de confusion</h3>
+<div class="scroll"><table class="t"><thead><tr><th></th><th>Prédit négatif</th><th>Prédit positif</th></tr></thead><tbody>
+<tr><th>Réel négatif</th><td>TN = 3</td><td>FP = 2 <span class="tip">(fausse alerte)</span></td></tr>
+<tr><th>Réel positif</th><td>FN = 1 <span class="tip">(raté)</span></td><td>TP = 4</td></tr>
+</tbody></table></div>
+<p>Diagonale = bonnes réponses. Dans sklearn : lignes = vraie classe, colonnes = classe prédite.</p>
+<div class="scroll"><table class="t"><thead><tr><th>Métrique</th><th>Formule</th><th>Question</th><th>Exemple</th></tr></thead><tbody>
+<tr><td><b>Accuracy</b></td><td>(TP + TN) / total</td><td>Quelle part de bonnes réponses ?</td><td>7/10 = 0,70</td></tr>
+<tr><td><b>Precision</b></td><td>TP / (TP + FP)</td><td>Quand je dis « positif », ai-je raison ?</td><td>4/6 = 0,67</td></tr>
+<tr><td><b>Recall</b></td><td>TP / (TP + FN)</td><td>Parmi les vrais positifs, combien j'en trouve ?</td><td>4/5 = 0,80</td></tr>
+<tr><td><b>F1</b></td><td>2 × P × R / (P + R)</td><td>Compromis des deux</td><td>0,73</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<div class="key"><b class="t">Precision vs recall, en une phrase</b><b>Precision</b> = éviter les fausses alertes (FP). <b>Recall</b> = ne rien rater (FN). On choisit selon <b>l'erreur qui coûte le plus cher</b>.</div>
+<div class="scroll"><table class="t"><thead><tr><th>Cas</th><th>Erreur grave</th><th>Optimiser</th></tr></thead><tbody>
+<tr><td>Dépistage d'une maladie</td><td>rater un malade (FN)</td><td>recall</td></tr>
+<tr><td>Détection de fraude</td><td>rater une fraude (FN)</td><td>recall</td></tr>
+<tr><td>Filtre anti-spam (spam = 1)</td><td>jeter un vrai mail (FP)</td><td>precision</td></tr>
+<tr><td>Ceinture de sécurité (sûre = 1), exemple du prof</td><td>déclarer sûre une ceinture défectueuse (FP)</td><td>precision</td></tr>
+</tbody></table></div>
+<p>Ceinture : on préfère jeter une ceinture « peut-être sûre » (FN) que vendre une ceinture défectueuse (FP).</p>
+<div class="warn"><b class="t">Piège de l'accuracy</b>Classes déséquilibrées : TN = 90, FP = 0, FN = 9, TP = 1 → accuracy = 0,91. Pourtant le modèle prédit presque toujours « négatif » : recall = 1/10 = 0,10. Toujours regarder precision, recall et la matrice de confusion, et comparer à une <b>baseline</b> (prédire toujours la classe majoritaire).</div>
+<h3>Le seuil, la courbe PR et la ROC</h3>
+<ul class="l">
+<li>La régression logistique sort une probabilité ; le seuil par défaut est 0,5. <b>Monter le seuil</b> → moins de positifs prédits → precision ↑, recall ↓.</li>
+<li><code>precision_recall_curve</code> : precision et recall pour chaque seuil, pour en choisir un.</li>
+<li><b>ROC-AUC</b> : taux de vrais positifs (recall) contre taux de faux positifs FP/(FP + TN), pour tous les seuils. AUC = 0,5 : hasard ; 1 : parfait.</li>
+</ul>
+</div>
+<div class="full"><pre><code>from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.metrics import classification_report, ConfusionMatrixDisplay
+print(classification_report(y_test, model.predict(X_test)))</code></pre></div>`,
+qcm:[
+{q:'TN = 3, FP = 2, FN = 1, TP = 4. Accuracy ?',o:['0,70','0,67','0,80','0,73'],a:0,e:'(TP + TN) / total = 7/10.'},
+{q:'Même matrice (TN 3, FP 2, FN 1, TP 4). Precision ?',o:['0,67','0,80','0,70','0,57'],a:0,e:'TP / (TP + FP) = 4/6.'},
+{q:'Même matrice. Recall ?',o:['0,80','0,67','0,70','0,75'],a:0,e:'TP / (TP + FN) = 4/5.'},
+{q:'Formule du recall ?',o:['TP / (TP + FN)','TP / (TP + FP)','(TP + TN) / total','TN / (TN + FP)'],a:0,e:'Parmi tous les vrais positifs, combien j\'en trouve.'},
+{q:'Dépistage d\'un cancer : quelle métrique prioriser ?',o:['Recall','Precision','Accuracy','R²'],a:0,e:'Rater un malade (FN) est l\'erreur la plus grave.'},
+{q:'Filtre anti-spam (spam = positif) : ne jamais jeter un vrai mail. On optimise…',o:['la precision','le recall','la MAE','le R²'],a:0,e:'Jeter un vrai mail = faux positif → precision.'},
+{q:'Exemple du prof : ceinture sûre = 1. Quelle métrique ?',o:['Precision','Recall','Accuracy','MSE'],a:0,e:'Le pire est de déclarer sûre une ceinture défectueuse (FP).'},
+{q:'Accuracy de 0,91, mais le modèle prédit presque toujours « négatif ». Que se passe-t-il ?',o:['Classes déséquilibrées : l\'accuracy trompe, il faut regarder recall / F1','Le modèle est excellent','Il y a de l\'overfitting','Le seuil est trop bas'],a:0,e:'TN 90, FN 9, TP 1 → recall 0,10.'},
+{q:'Avantage de la RMSE sur la MSE ?',o:['Elle est dans la même unité que la cible','Elle punit davantage les grosses erreurs','Elle est toujours entre 0 et 1','Elle sert pour la classification'],a:0,e:'RMSE = √MSE : en euros si la cible est en euros.'},
+{q:'R² = 0 signifie…',o:['le modèle ne fait pas mieux que prédire la moyenne','le modèle est parfait','l\'erreur est nulle','le modèle prédit toujours 0'],a:0,e:'R² compare le modèle à la moyenne de la cible.'},
+{q:'Différence MAE / MSE ?',o:['La MSE pénalise beaucoup plus les grosses erreurs','La MAE est toujours plus grande','La MSE est dans l\'unité de la cible','Aucune'],a:0,e:'Le carré amplifie les grandes erreurs.'},
+{q:'On passe le seuil de décision de 0,5 à 0,8. En général…',o:['precision ↑ et recall ↓','precision ↓ et recall ↑','les deux montent','rien ne change'],a:0,e:'On ne prédit « positif » que quand on est très sûr : moins de FP, plus de FN.'},
+{q:'Une AUC ROC de 0,5 indique…',o:['un modèle pas meilleur que le hasard','un modèle parfait','un recall de 0,5','un seuil de 0,5'],a:0,e:'La diagonale de la courbe ROC = le hasard.'},
+{q:'Le F1-score est…',o:['la moyenne harmonique de precision et recall','la moyenne de l\'accuracy et du recall','le taux de faux positifs','l\'erreur quadratique'],a:0,e:'F1 = 2PR / (P + R). Utile avec des classes déséquilibrées.'},
+{q:'Dans une matrice de confusion, la diagonale contient…',o:['les bonnes prédictions','les erreurs','les probabilités','les features'],a:0,e:'Réel = prédit.'}
+],
+oral:[
+{q:'Explique la différence entre precision et recall, avec un exemple.',r:'Precision = TP / (TP + FP) : quand le modèle dit « positif », à quel point il a raison ; elle baisse avec les fausses alertes. Recall = TP / (TP + FN) : parmi tous les vrais positifs, combien il en trouve ; il baisse avec les oublis. Exemple : dépistage d\'une maladie → recall (ne pas rater de malade). Filtre anti-spam → precision (ne pas jeter un vrai mail). On choisit selon l\'erreur qui coûte le plus cher.',k:['TP / (TP + FP)','TP / (TP + FN)','fausses alertes / oublis','coût de l\'erreur','exemple']},
+{q:'Pourquoi l\'accuracy peut-elle être trompeuse ?',r:'Quand les classes sont déséquilibrées. Exemple du cours : TN = 90, FN = 9, TP = 1, FP = 0 → accuracy 0,91 alors que le modèle rate 9 positifs sur 10 (recall 0,10). Un modèle qui répond toujours la classe majoritaire a déjà une bonne accuracy : c\'est la baseline. Il faut regarder la matrice de confusion, precision, recall, F1.',k:['classes déséquilibrées','exemple 0,91','baseline','matrice de confusion']},
+{q:'Quelles métriques pour une régression ? Quelles différences ?',r:'MAE : moyenne des erreurs absolues, dans l\'unité de la cible, peu sensible aux grosses erreurs. MSE : moyenne des carrés, punit fortement les grosses erreurs, c\'est aussi la fonction de coût de la régression linéaire. RMSE : racine de la MSE, revient à l\'unité de la cible. R² : part de la variance expliquée, 1 = parfait, 0 = pas mieux que la moyenne. Les trois premières : plus bas = mieux.',k:['MAE','MSE','RMSE','R²','unité de la cible']},
+{q:'Matrice : TN = 3, FP = 2, FN = 1, TP = 4. Calcule accuracy, precision, recall et F1.',r:'Accuracy = (4 + 3) / 10 = 0,70. Precision = 4 / (4 + 2) = 0,67. Recall = 4 / (4 + 1) = 0,80. F1 = 2 × 0,67 × 0,8 / (0,67 + 0,8) ≈ 0,73.',k:['0,70','0,67','0,80','0,73']},
+{q:'Modèle qui détecte si une ceinture de sécurité est sûre (sûre = 1). Quelle métrique optimiser ?',r:'Il faut se demander quelle erreur coûte le plus cher. Faux positif : on déclare sûre une ceinture défectueuse → risque de blessure. Faux négatif : on jette une ceinture qui était sûre → simple coût. On réduit les faux positifs, donc on optimise la precision, en acceptant de perdre un peu de recall (par exemple en montant le seuil).',k:['coût d\'une erreur','faux positif = danger','precision','seuil']},
+{q:'Qu\'est-ce qu\'une baseline et pourquoi en faut-il une ?',r:'Un modèle « bête » de référence : en classification, prédire toujours la classe majoritaire ; en régression, prédire toujours la moyenne. Le vrai modèle doit faire nettement mieux, sinon il ne sert à rien. Dans le challenge : baseline 0,69 (toujours « occasional ») contre 0,98 pour la régression logistique.',k:['modèle de référence','classe majoritaire / moyenne','faire mieux','0,69 vs 0,98']}
+]
+},
+{
+id:'m6', t:'Présenter ton challenge', ask:'First_ML_model_challenge : script de 3 min et questions pièges',
+fiche:`
+<div>
+<h3>Ton script de 3 minutes</h3>
+<ol class="steps">
+<li><b>Le problème.</b> Prédire le type d'un client (occasional, frequent, vip) à partir de 9 000 clients : classification <b>supervisée multiclasse</b>. Cible y = <code>client_type</code>.</li>
+<li><b>Exploration.</b> <code>.info()</code> : valeurs manquantes sur average_price (5 %), age (2 %), gender (1 %), hobbies (90 %). <code>.describe()</code> : des prix négatifs, impossibles.</li>
+<li><b>Nettoyage.</b> Suppression de <code>customer_id</code> (identifiant sans info) et de <code>hobbies</code> (90 % vide). Suppression des prix négatifs en gardant les NaN → <b>8 769 lignes</b>.</li>
+<li><b>Valeurs manquantes.</b> gender → mode ; average_price → <b>médiane</b> (outliers, distribution non normale) ; age → moyenne.</li>
+<li><b>Encodage.</b> Cible : <code>LabelEncoder</code> (frequent = 0, occasional = 1, vip = 2, ordre alphabétique). Features : <code>OneHotEncoder(drop='if_binary')</code> sur country (fr, it, uk) et gender → 4 colonnes.</li>
+<li><b>Scaling.</b> <code>StandardScaler</code> sur average_basket, average_price, visit_number, age. Concaténation → X de <b>8 colonnes</b>.</li>
+<li><b>Modèle.</b> Split 70/30 avec <code>stratify=y</code>, <code>random_state=42</code>. Régression logistique.</li>
+<li><b>Résultats.</b> Accuracy train 0,977, test 0,979 → pas d'overfitting. Baseline (toujours « occasional ») : 0,69.</li>
+<li><b>Diagnostic.</b> Matrice de confusion : point faible = <b>vip</b> (recall 0,88), confondus avec frequent. vip = 7 % des données.</li>
+<li><b>Prédiction.</b> 1 000 nouveaux clients, mêmes transformations avec <code>transform</code> et les valeurs du train → 680 occasional, 251 frequent, 69 vip.</li>
+</ol>
+</div>
+<div>
+<div class="warn"><b class="t">Le point à anticiper : la fuite de données</b>Dans le notebook, l'imputation, le OneHotEncoder et le StandardScaler sont calculés sur <b>tout</b> le jeu, <b>avant</b> le <code>train_test_split</code>. La moyenne et l'écart-type du scaler contiennent donc un peu d'information du test. C'est contraire à la slide 50 (fit_transform sur X_train, transform sur le test).<br><br><b>Ce que tu dis :</b> « L'impact est sans doute faible ici (8 769 lignes, statistiques stables), mais la bonne pratique est de splitter d'abord, puis de fit les transformations sur X_train seulement, idéalement avec un <code>Pipeline</code> + <code>ColumnTransformer</code>. »</div>
+<h3>Les chiffres du classification_report (test)</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Classe</th><th>Precision</th><th>Recall</th><th>F1</th><th>Effectif</th></tr></thead><tbody>
+<tr><td>frequent</td><td>0,97</td><td>0,95</td><td>0,96</td><td>638</td></tr>
+<tr><td>occasional</td><td>0,98</td><td>1,00</td><td>0,99</td><td>1 811</td></tr>
+<tr><td>vip</td><td>0,97</td><td><b>0,88</b></td><td>0,93</td><td>182</td></tr>
+</tbody></table></div>
+<h3>Si on te demande « comment l'améliorer ? »</h3>
+<ul class="l">
+<li>Corriger la fuite : <code>Pipeline</code> + <code>ColumnTransformer</code>, fit sur le train seulement.</li>
+<li>Mieux détecter les vip : <code>class_weight='balanced'</code>, ou ajuster le seuil.</li>
+<li>Comparer d'autres modèles (arbre de décision, KNN) avec une validation croisée.</li>
+<li>Choisir le scaler selon la distribution : RobustScaler pour average_price (outliers).</li>
+</ul>
+<h3>Détail qui montre que tu as compris</h3>
+<p>Pour les nouveaux clients, on ne supprime pas les prix négatifs (chaque client doit recevoir une prédiction) : on les traite comme des NaN, remplacés par la <b>médiane du train</b>.</p>
+</div>`,
+qcm:[
+{q:'Pourquoi avoir supprimé hobbies ?',o:['90 % de valeurs manquantes','C\'est du texte','Elle est corrélée à la cible','Elle contient des outliers'],a:0,e:'Remplir 90 % d\'une colonne, ce serait inventer les données.'},
+{q:'Pourquoi la médiane pour average_price ?',o:['La distribution n\'est pas normale et contient des outliers','C\'est une colonne texte','La médiane est plus rapide à calculer','Pour avoir des valeurs entières'],a:0,e:'La médiane est robuste aux valeurs extrêmes.'},
+{q:'Pourquoi drop=\'if_binary\' dans le OneHotEncoder ?',o:['Pour gender (2 valeurs), une seule colonne suffit : l\'autre serait redondante','Pour supprimer les pays rares','Pour éviter les NaN','Pour réduire le nombre de lignes'],a:0,e:'gender_male = 0 veut déjà dire female.'},
+{q:'Accuracy de 0,979 : comment la juger ?',o:['La comparer à la baseline de 0,69 et au score train (0,977)','Elle est forcément suspecte','Elle prouve que le modèle est parfait','Elle ne veut rien dire en multiclasse'],a:0,e:'Nettement mieux que la baseline, et train ≈ test → pas d\'overfitting.'},
+{q:'Quelle classe est la moins bien détectée ?',o:['vip (recall 0,88)','occasional','frequent','aucune'],a:0,e:'Souvent prédite frequent ; c\'est aussi la classe la plus rare (7 %).'},
+{q:'Pourquoi stratify=y dans le split ?',o:['Garder 7 % de vip dans le train comme dans le test','Rendre le split reproductible','Mélanger les colonnes','Supprimer les doublons'],a:0,e:'random_state assure la reproductibilité ; stratify, les proportions.'},
+{q:'Pour les 1 000 nouveaux clients, l\'âge manquant est rempli avec…',o:['la moyenne calculée sur les données d\'entraînement','la moyenne des nouveaux clients','zéro','la médiane des nouveaux clients'],a:0,e:'Mêmes transformations, mêmes valeurs : on ne réapprend rien.'},
+{q:'Quel défaut de méthode présente le notebook ?',o:['Le scaling et l\'encodage sont faits avant le train_test_split (fuite de données)','Il n\'y a pas de split','Le modèle est entraîné sur le test','La cible n\'est pas encodée'],a:0,e:'Correction : split d\'abord, fit sur X_train, ou Pipeline + ColumnTransformer.'}
+],
+oral:[
+{q:'Présente ton notebook en 3 minutes, du problème au résultat.',r:'Problème : prédire le type de client (occasional, frequent, vip), classification supervisée multiclasse, 9 000 clients. Nettoyage : suppression de customer_id et hobbies (90 % vide), des prix négatifs → 8 769 lignes. Imputation : mode, médiane (outliers), moyenne. Encodage : LabelEncoder pour la cible, OneHotEncoder pour country et gender. StandardScaler sur les 4 numériques. Split 70/30 stratifié, régression logistique : 0,979 en test contre 0,69 pour la baseline, train ≈ test. Faiblesse : les vip (recall 0,88). Limite : fuite de données car les transformations sont faites avant le split.',k:['type de problème','nettoyage','encodage + scaling','split stratifié','0,979 vs baseline 0,69','vip','limite / fuite']},
+{q:'Pourquoi as-tu supprimé customer_id ?',r:'C\'est un identifiant : une valeur unique par client, qui ne dit rien de son comportement. Le garder n\'apporte rien et risque de faire apprendre par cœur au modèle des numéros au lieu de vraies tendances (overfitting).',k:['identifiant unique','aucune information','overfitting']},
+{q:'Ton modèle fait 98 % d\'accuracy. Est-ce un bon modèle ?',r:'Oui, avec des nuances. 1) Il fait bien mieux que la baseline (0,69, toujours prédire occasional). 2) Train 0,977 et test 0,979 sont proches → pas d\'overfitting. 3) Mais l\'accuracy globale cache les classes rares : le recall des vip n\'est que de 0,88, ils sont confondus avec les frequent. 4) Le score est un peu optimiste à cause de la fuite de données.',k:['baseline','train ≈ test','recall vip','fuite']},
+{q:'Pour les nouveaux clients, pourquoi transform et pas fit_transform ?',r:'Les nouvelles données doivent subir exactement les mêmes transformations, avec les mêmes paramètres que pendant l\'entraînement : même médiane, même moyenne, mêmes catégories, même moyenne et écart-type du scaler. fit_transform recalculerait ces valeurs sur les nouveaux clients : les colonnes n\'auraient plus le même sens pour le modèle.',k:['mêmes transformations','mêmes valeurs','ne pas réapprendre','cohérence avec le modèle']},
+{q:'Y a-t-il une fuite de données dans ton notebook ? Comment la corriger ?',r:'Oui : l\'imputation, l\'encodage et le scaling sont calculés sur tout le jeu avant le train_test_split. Le scaler a donc vu la moyenne et l\'écart-type du test. Impact probablement faible ici, mais c\'est une erreur de méthode. Correction : splitter d\'abord, fit les transformations sur X_train et transform sur X_test, le plus proprement avec un Pipeline + ColumnTransformer.',k:['oui','avant le split','fit sur X_train','Pipeline']},
+{q:'Comment améliorerais-tu ce modèle ?',r:'1) Corriger la fuite avec un Pipeline. 2) Mieux détecter les vip : class_weight=\'balanced\' ou ajuster le seuil, et suivre leur recall plutôt que l\'accuracy. 3) Comparer d\'autres modèles (arbre de décision, KNN) en validation croisée. 4) Choisir le scaler selon la distribution, par exemple RobustScaler pour average_price.',k:['Pipeline','class_weight','autres modèles','validation croisée']}
+]
+}
+];
+
+/* ============ ÉTAT (localStorage) ============ */
+const KEY='revision-ml-oral-v1';
+let S={best:{},oral:{},exams:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+const app=document.getElementById('app');
+const nav=document.getElementById('nav');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pct=x=>Math.round(x*100);
+const oralStats=m=>{const n=m.oral.length;let ok=0;m.oral.forEach((_,i)=>{if(S.oral[m.id+'-'+i]===1)ok++;});return {ok,n};};
+
+/* ============ NAVIGATION ============ */
+function renderNav(cur){
+  const items=[['accueil','Accueil']].concat(M.map((m,i)=>[m.id,'Module '+(i+1)])).concat([['examen','Examen blanc']]);
+  nav.innerHTML=items.map(([h,l])=>`<a href="#${h}"${h===cur?' aria-current="page"':''}>${l}</a>`).join('');
+}
+function route(){
+  const h=(location.hash||'#accueil').slice(1);
+  const m=M.find(x=>x.id===h);
+  renderNav(m?m.id:(h==='examen'?'examen':'accueil'));
+  if(m)renderModule(m,'fiche');
+  else if(h==='examen')renderExamIntro();
+  else renderHome();
+  window.scrollTo(0,0);
+}
+
+/* ============ ACCUEIL ============ */
+function nextStep(){
+  for(const m of M){const b=S.best[m.id]||0;const o=oralStats(m);if(b<0.8||o.ok<o.n)return m;}
+  return null;
+}
+function renderHome(){
+  const rows=M.map((m,i)=>{
+    const b=S.best[m.id]||0,o=oralStats(m);
+    return `<tr><td class="n">${i+1}</td><td class="d"><a class="mt" href="#${m.id}">${m.t}</a><div class="ask">${m.ask}</div></td>
+    <td><div class="meter">QCM ${b?pct(b)+' %':'pas fait'}</div><div class="bar"><i style="width:${pct(b)}%"></i></div></td>
+    <td><div class="meter">Oral ${o.ok}/${o.n}</div><div class="bar r"><i style="width:${pct(o.ok/o.n)}%"></i></div></td></tr>`;
+  }).join('');
+  const nx=nextStep();
+  const totQ=M.reduce((s,m)=>s+m.qcm.length,0),totO=M.reduce((s,m)=>s+m.oral.length,0);
+  const done=M.reduce((s,m)=>s+oralStats(m).ok,0);
+  const lastExam=S.exams.length?S.exams[S.exams.length-1]:null;
+  app.innerHTML=`
+  <h1>Révision ML pour l'oral</h1>
+  <p class="lead">6 modules calés sur la liste du prof. Pour chacun : une fiche d'un écran, un QCM corrigé, puis le mode oral, où tu réponds à voix haute avant de voir la réponse modèle.</p>
+  <div class="home">
+    <div class="scroll"><table class="plan"><thead><tr><th></th><th>Module et ce que le prof attend</th><th>Meilleur QCM</th><th>Oral maîtrisé</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <aside class="verdict">
+      <h3>Où tu en es</h3>
+      <div class="big">${done}/${totO}</div>
+      <p class="meter">questions orales maîtrisées · ${totQ} questions de QCM au total</p>
+      ${nx?`<p><b>Prochaine étape :</b> module ${M.indexOf(nx)+1}, ${nx.t.toLowerCase()}. Compte environ 20 minutes.</p><p><a href="#${nx.id}"><button class="main" type="button">Ouvrir le module ${M.indexOf(nx)+1}</button></a></p>`
+        :`<p><b>Tous les modules sont validés.</b> Passe l'examen blanc.</p>`}
+      <p><a href="#examen"><button type="button">Examen blanc</button></a></p>
+      ${lastExam?`<p class="meter">Dernier examen blanc : QCM ${lastExam.q}/20, oral ${lastExam.o}/5</p>`:''}
+      <h3>Méthode conseillée</h3>
+      <ol class="steps"><li>Lis la fiche (5 min).</li><li>Fais le QCM : vise 80 %.</li><li>Mode oral : parle à voix haute 30 à 60 s avant de révéler.</li><li>Termine par l'examen blanc.</li></ol>
+    </aside>
+  </div>`;
+}
+
+/* ============ MODULE ============ */
+function renderModule(m,tab){
+  const i=M.indexOf(m);
+  app.innerHTML=`
+  <div class="mhead"><div><div class="meter">Module ${i+1} sur 6</div><h2>${m.t}</h2><div class="meter">${m.ask}</div></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-fiche" aria-selected="${tab==='fiche'}">Fiche</button>
+    <button type="button" role="tab" id="tab-qcm" aria-selected="${tab==='qcm'}">QCM (${m.qcm.length})</button>
+    <button type="button" role="tab" id="tab-oral" aria-selected="${tab==='oral'}">Oral (${m.oral.length})</button>
+  </div></div>
+  <div id="pane"></div>`;
+  document.getElementById('tab-fiche').onclick=()=>renderModule(m,'fiche');
+  document.getElementById('tab-qcm').onclick=()=>renderModule(m,'qcm');
+  document.getElementById('tab-oral').onclick=()=>renderModule(m,'oral');
+  const pane=document.getElementById('pane');
+  if(tab==='fiche'){
+    pane.innerHTML=`<div class="fiche">${m.fiche}</div><div class="nav2"><button class="main" type="button" id="goq">Passer au QCM</button></div>`;
+    document.getElementById('goq').onclick=()=>renderModule(m,'qcm');
+    if(m.id==='m1')initDot();
+    if(m.id==='m3')initGD();
+  }
+  if(tab==='qcm')runQuiz(pane,m.qcm.map(q=>Object.assign({mid:m.id},q)),res=>{
+    if(res>(S.best[m.id]||0)){S.best[m.id]=res;save();}
+  },()=>renderModule(m,'oral'),'Passer au mode oral');
+  if(tab==='oral')runOral(pane,m.oral.map((q,j)=>Object.assign({key:m.id+'-'+j},q)),null);
+}
+
+/* ============ QCM ============ */
+function runQuiz(pane,qs,onDone,onNext,nextLabel){
+  const order=shuffle(qs);let k=0,good=0;const wrong=[];
+  const L='ABCD';
+  function show(){
+    const q=order[k];
+    const opts=shuffle(q.o.map((t,idx)=>({t,ok:idx===q.a})));
+    pane.innerHTML=`<div class="quiz"><div class="prog">Question ${k+1} sur ${order.length} · ${good} bonne${good>1?'s':''}</div>
+    <p class="q">${q.q}</p>
+    <div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}"><span class="lt">${L[j]}</span><span>${o.t}</span></button>`).join('')}</div>
+    <div id="fb"></div></div>`;
+    const btns=[...pane.querySelectorAll('.opts button')];
+    btns.forEach(b=>b.onclick=()=>{
+      const j=+b.dataset.j,ok=opts[j].ok;
+      if(ok)good++;else wrong.push(q);
+      btns.forEach((x,xi)=>{x.disabled=true;if(opts[xi].ok)x.classList.add('ok');});
+      if(!ok)b.classList.add('ko');
+      const fb=document.getElementById('fb');
+      fb.innerHTML=`<div class="expl ${ok?'okk':'koo'}"><b>${ok?'Juste.':'Pas tout à fait.'}</b> ${q.e}</div>
+      <div class="nav2"><button class="main" type="button" id="nx">${k+1<order.length?'Question suivante':'Voir mon score'}</button></div>`;
+      const nx=document.getElementById('nx');nx.focus();
+      nx.onclick=()=>{k++;k<order.length?show():end();};
+    });
+  }
+  function end(){
+    const r=good/order.length;onDone&&onDone(r);
+    pane.innerHTML=`<div class="quiz"><div class="score">${good}/${order.length}</div>
+    <p class="lead">${r>=0.8?'Objectif atteint (80 %).':'Objectif : 80 %. Relis la fiche sur les questions ratées, puis recommence.'}</p>
+    ${wrong.length?`<h3>À revoir</h3><ul class="l">${wrong.map(q=>`<li><b>${q.q}</b><br>${q.o[q.a]}. ${q.e}</li>`).join('')}</ul>`:''}
+    <div class="nav2"><button type="button" id="again">Recommencer</button>${onNext?`<button class="main" type="button" id="nxt">${nextLabel}</button>`:''}</div></div>`;
+    document.getElementById('again').onclick=()=>runQuiz(pane,qs,onDone,onNext,nextLabel);
+    if(onNext)document.getElementById('nxt').onclick=onNext;
+  }
+  show();
+}
+
+/* ============ MODE ORAL ============ */
+function runOral(pane,qs,onDone){
+  let k=0,score=0;
+  function show(){
+    const q=qs[k];const st=S.oral[q.key];
+    const tag=onDone?'':(st===1?'<span class="tag ok">maîtrisée</span>':st===0?'<span class="tag ko">à revoir</span>':'');
+    pane.innerHTML=`<div class="card"><div class="prog">Question orale ${k+1} sur ${qs.length}${tag}</div>
+    <p class="q">« ${q.q} »</p>
+    <p class="tip">Réponds à voix haute, comme devant le prof (30 à 60 s). Puis révèle la réponse modèle.</p>
+    <div class="nav2"><button class="main" type="button" id="rev">Voir la réponse modèle</button></div>
+    <div id="ans"></div></div>`;
+    document.getElementById('rev').onclick=()=>{
+      document.getElementById('rev').disabled=true;
+      document.getElementById('ans').innerHTML=`<div class="ans"><p>${q.r}</p>
+      <p class="meter" style="margin-top:10px">Coche les mots-clés que tu as placés :</p>
+      <div class="kw">${q.k.map((w,j)=>`<label><input type="checkbox" id="kw-${k}-${j}"> ${w}</label>`).join('')}</div>
+      <div class="nav2"><button type="button" id="ko">À revoir</button><button class="main" type="button" id="ok">Je savais</button></div></div>`;
+      const mark=v=>{
+        if(onDone){if(v)score++;}else{S.oral[q.key]=v;save();}
+        k++;k<qs.length?show():end();
+      };
+      document.getElementById('ok').onclick=()=>mark(1);
+      document.getElementById('ko').onclick=()=>mark(0);
+    };
+  }
+  function end(){
+    if(onDone){onDone(score);return;}
+    const ok=qs.filter(q=>S.oral[q.key]===1).length;
+    pane.innerHTML=`<div class="card"><div class="score">${ok}/${qs.length}</div><p class="lead">questions maîtrisées dans ce module.</p>
+    <div class="nav2"><button type="button" id="again">Refaire l'oral</button><a href="#accueil"><button class="main" type="button">Retour au plan</button></a></div></div>`;
+    document.getElementById('again').onclick=()=>runOral(pane,qs,onDone);
+  }
+  show();
+}
+
+/* ============ EXAMEN BLANC ============ */
+function renderExamIntro(){
+  const hist=S.exams.slice(-5).reverse();
+  app.innerHTML=`<div class="mhead"><div><div class="meter">Toutes les notions mélangées</div><h2>Examen blanc</h2></div></div>
+  <div class="fiche"><div>
+  <p>20 questions de QCM tirées au hasard dans les 6 modules, puis 5 questions orales. Compte environ 25 minutes. Pour l'oral, sois honnête : « Je savais » seulement si tu as dit l'essentiel.</p>
+  <div class="nav2"><button class="main" type="button" id="start">Commencer l'examen</button></div></div>
+  <div>${hist.length?`<h3 style="margin-top:0">Tes derniers examens</h3>${hist.map(e=>`<div class="meter">${e.d} · QCM ${e.q}/20 · oral ${e.o}/5</div><div class="bar"><i style="width:${pct((e.q+e.o*4)/40)}%"></i></div><br>`).join('')}`:''}</div></div>`;
+  document.getElementById('start').onclick=runExam;
+}
+function runExam(){
+  app.innerHTML=`<div class="mhead"><div><div class="meter" id="phase">Partie 1 sur 2 : QCM</div><h2>Examen blanc</h2></div></div><div id="pane"></div>`;
+  const pane=document.getElementById('pane');
+  const per=[4,3,4,4,3,2];
+  const qs=M.flatMap((m,i)=>shuffle(m.qcm).slice(0,per[i]).map(q=>Object.assign({mid:m.id},q)));
+  const ors=shuffle(M.flatMap(m=>m.oral.map((q,j)=>Object.assign({key:m.id+'-'+j},q)))).slice(0,5);
+  let qScore=0;
+  runQuiz(pane,qs,r=>{qScore=Math.round(r*qs.length);},()=>{
+    document.getElementById('phase').textContent='Partie 2 sur 2 : oral';
+    runOral(pane,ors,o=>{
+      const d=new Date();
+      S.exams.push({d:d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),q:qScore,o});save();
+      document.getElementById('phase').textContent='Résultat';
+      pane.innerHTML=`<div class="quiz"><div class="score">${qScore}/20 · ${o}/5</div>
+      <p class="lead">QCM puis oral. ${qScore>=16&&o>=4?'Tu es prêt pour l\'oral.':'Retourne sur les modules où tu as hésité, puis refais un examen.'}</p>
+      <div class="nav2"><button type="button" id="re">Nouvel examen</button><a href="#accueil"><button class="main" type="button">Retour au plan</button></a></div></div>`;
+      document.getElementById('re').onclick=runExam;
+    });
+  },'Passer à l\'oral');
+}
+
+/* ============ DÉMOS ============ */
+function initDot(){
+  const ang=document.getElementById('ang'),len=document.getElementById('lena'),svg=document.getElementById('dotsvg'),rd=document.getElementById('dotread');
+  const draw=()=>{
+    const t=+ang.value,la=+len.value,lb=3,u=26,ox=170,oy=150;
+    const r=t*Math.PI/180,c=Math.cos(r);
+    const ax=ox+la*u*Math.cos(r),ay=oy-la*u*Math.sin(r),bx=ox+lb*u;
+    const px=ox+la*u*c;
+    document.getElementById('angv').textContent=t;
+    document.getElementById('lenv').textContent=la;
+    svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+    <line x1="10" y1="${oy}" x2="330" y2="${oy}" stroke="var(--rule)"/>
+    <line x1="${ax}" y1="${ay}" x2="${px}" y2="${oy}" stroke="var(--soft)" stroke-dasharray="4 4"/>
+    <line x1="${ox}" y1="${oy+6}" x2="${px}" y2="${oy+6}" stroke="var(--brick)" stroke-width="6"/>
+    <g style="color:var(--ink)"><line x1="${ox}" y1="${oy}" x2="${bx}" y2="${oy}" stroke="currentColor" stroke-width="3" marker-end="url(#ah)"/></g>
+    <g style="color:var(--brick)"><line x1="${ox}" y1="${oy}" x2="${ax}" y2="${ay}" stroke="currentColor" stroke-width="3" marker-end="url(#ah)"/></g>
+    <text x="${bx+4}" y="${oy-8}" fill="var(--ink)" font-size="15" font-weight="700">b</text>
+    <text x="${ax+(ax>=ox?6:-16)}" y="${ay-4}" fill="var(--brick)" font-size="15" font-weight="700">a</text>
+    <text x="${(ox+px)/2-18}" y="${oy+26}" fill="var(--brick)" font-size="13">ombre</text>`;
+    const dot=la*lb*c;
+    const lab=t===0?'même direction':t<90?'directions proches':t===90?'perpendiculaires':t<180?'plutôt opposés':'opposés';
+    rd.innerHTML=`<span>cos θ = <b>${c.toFixed(2)}</b></span><span>a · b = ${la} × ${lb} × cos θ = <b>${dot.toFixed(2)}</b></span><span><b>${lab}</b></span>`;
+  };
+  ang.oninput=draw;len.oninput=draw;draw();
+}
+function initGD(){
+  const eta=document.getElementById('eta'),rows=document.getElementById('gdrows'),v=document.getElementById('gdverdict');
+  const draw=()=>{
+    const e=+eta.value;document.getElementById('etav').textContent=e.toFixed(2);
+    let w=0;const out=[];
+    for(let i=0;i<=8;i++){const f=(w-3)**2,g=2*(w-3);out.push({i,w,f});w=w-e*g;}
+    rows.innerHTML=`<div class="row meter"><span>pas</span><span>w</span><span>erreur f(w)</span><span></span></div>`+out.map(o=>{
+      const big=o.f>9;const wd=Math.min(100,o.f/9*100);
+      return `<div class="row"><span>${o.i}</span><span>${o.w.toFixed(2)}</span><span class="b${big?' x':''}" style="width:${Math.max(wd,1)}%"></span><span>${o.f<1000?o.f.toFixed(3):'≫ 1000'}</span></div>`;
+    }).join('');
+    const last=out[8];
+    v.textContent=e>1?'L\'erreur explose : η beaucoup trop grand.':e>0.5?'w dépasse 3 et oscille autour : η un peu trop grand.':last.f>1?'Ça converge, mais lentement : η petit.':'Ça converge vers w = 3, et les pas rétrécissent.';
+    v.style.color=e>1?'var(--brick)':'';
+  };
+  eta.oninput=draw;draw();
+}
+
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
