@@ -107,6 +107,26 @@ svg{display:block;max-width:100%}
 .kw input{width:18px;height:18px;accent-color:var(--ok)}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid currentColor;margin-left:6px;vertical-align:middle}
 .tag.ok{color:var(--ok)}.tag.ko{color:var(--brick)}
+/* version simple (vulgarisation) */
+.simple{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 32px;background:var(--okbg);border:2px solid var(--ok);border-radius:8px;padding:16px 18px;margin-bottom:10px}
+@media(max-width:900px){.simple{grid-template-columns:minmax(0,1fr)}}
+.simple b.t{color:var(--ok);display:block;margin-bottom:2px}
+.simple dl{margin:0}.simple dt{font-weight:700}.simple dd{margin:0 0 8px;max-width:70ch}
+/* module 7 : schéma cliquable et notebooks */
+.flow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.flow .grp{border:2px dashed var(--rule);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.flow .grp>b{flex-basis:100%;font-size:13px;color:var(--soft)}
+.flow button{font-size:14px;min-height:40px;padding:6px 10px;border-color:var(--rule)}
+.flow button.star{border-color:var(--brick)}
+.flow button[aria-pressed=true]{background:var(--brick);color:#fff;border-color:var(--brick)}
+.stepbox{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:16px 18px;margin:6px 0 14px}
+.stepbox h4{margin:0 0 6px;font-size:19px}
+.stepbox .img{color:var(--soft);font-style:italic}
+.nbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.nb{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:16px}
+.nb h4{margin:0;font-size:18px}
+.nb .meta{color:var(--soft);font-size:14px;margin-bottom:6px}
+.nb .key{margin-bottom:0}
 footer{color:var(--soft);font-size:14px;border-top:1px solid var(--rule)}
 @media(prefers-reduced-motion:no-preference){.opts button,.bar i{transition:background .15s,width .3s}}
 </style>
@@ -119,7 +139,7 @@ footer{color:var(--soft);font-size:14px;border-top:1px solid var(--rule)}
   </div>
 </header>
 <main class="band"><div class="wrap" id="app"><h1>Révision ML pour l'oral</h1><p class="lead">Chargement du cours…</p></div></main>
-<footer class="band"><div class="wrap">Contenu tiré de tes supports : PDF « Maths pour le ML », cours pptx, notebooks calcul matriciel, immobilier et First_ML_model_challenge. Ta progression reste dans ce navigateur.</div></footer>
+<footer class="band"><div class="wrap">Contenu tiré de tes supports : PDF « Maths pour le ML », cours pptx, notebooks calcul matriciel, immobilier, First_ML_model_challenge, Insurance et Spotify. Ta progression reste dans ce navigateur.</div></footer>
 
 <script>
 {
@@ -233,7 +253,7 @@ fiche:`
 <p>Lundi 8 A + 3 B = 1500 ; mardi 7 A + 9 B = 1800. A = [[8, 3], [7, 9]], det = 72 − 21 = 51 ≠ 0 → p<sub>A</sub> ≈ 158,82, p<sub>B</sub> ≈ 76,47.</p>
 <h3>Le lien avec un modèle : l'immobilier</h3>
 <p>4 appartements, 3 features (surface, chambres, étages) + une <b>colonne de 1</b> pour l'ordonnée à l'origine θ₀. On résout <b>Xθ = y</b> : 4 équations, 4 inconnues → θ = X⁻¹y ≈ (74,1 ; 0,137 ; −10,7 ; 95,9). Le prix d'un 5ᵉ appartement = x<sub>5</sub> · θ ≈ 526 k$ (encore un produit scalaire).</p>
-<div class="key"><b class="t">Le vrai cas en ML</b>Plus de données que de paramètres, avec du bruit → aucune solution exacte (le 5ᵉ appartement coûte 700 k$, pas 526). On cherche la droite qui minimise l'erreur : les <b>moindres carrés</b>, XᵀXθ = Xᵀy.</div>
+<div class="key"><b class="t">Le vrai cas en ML</b>Plus de données que de paramètres, avec du bruit → aucune solution exacte (le 5ᵉ appartement coûte 700 k$, pas 526). On cherche la droite qui minimise l'erreur : les <b>moindres carrés</b>, XᵀXθ = Xᵀy. <i>Pas besoin de retenir la formule : <code>np.linalg.lstsq</code> le fait.</i></div>
 <h3>Pourquoi ne pas toujours résoudre directement ?</h3>
 <ul class="l">
 <li><b>Le coût</b> : il croît environ comme le cube du nombre de paramètres.</li>
@@ -272,7 +292,7 @@ fiche:`
 <h3>Ce qu'est une dérivée</h3>
 <p>La pente d'une fonction en un point. Pour un modèle : <i>si j'augmente un peu ce paramètre, l'erreur monte ou descend, et de combien ?</i></p>
 <div class="f">f(w + h) ≈ f(w) + f′(w) × h</div>
-<p>Si f′(w) = −4, augmenter w de 0,01 fait baisser f d'environ 0,04.</p>
+<p><i>En clair : un petit pas h change l'erreur d'environ « pente × pas ».</i> Si f′(w) = −4, augmenter w de 0,01 fait baisser f d'environ 0,04.</p>
 <h3>Le sens du signe</h3>
 <div class="scroll"><table class="t"><thead><tr><th>Dérivée</th><th>Quand w augmente, l'erreur…</th><th>Action sur w</th></tr></thead><tbody>
 <tr><td><b>f′ &lt; 0</b></td><td>diminue (le minimum est à droite)</td><td>augmenter w</td></tr>
@@ -428,7 +448,7 @@ fiche:`
 <tr><th>Réel négatif</th><td>TN = 3</td><td>FP = 2 <span class="tip">(fausse alerte)</span></td></tr>
 <tr><th>Réel positif</th><td>FN = 1 <span class="tip">(raté)</span></td><td>TP = 4</td></tr>
 </tbody></table></div>
-<p>Diagonale = bonnes réponses. Dans sklearn : lignes = vraie classe, colonnes = classe prédite.</p>
+<p>Diagonale = bonnes réponses. Dans sklearn : lignes = vraie classe, colonnes = classe prédite. <i>Repère : FP = fausse alerte, FN = oubli.</i></p>
 <div class="scroll"><table class="t"><thead><tr><th>Métrique</th><th>Formule</th><th>Question</th><th>Exemple</th></tr></thead><tbody>
 <tr><td><b>Accuracy</b></td><td>(TP + TN) / total</td><td>Quelle part de bonnes réponses ?</td><td>7/10 = 0,70</td></tr>
 <tr><td><b>Precision</b></td><td>TP / (TP + FP)</td><td>Quand je dis « positif », ai-je raison ?</td><td>4/6 = 0,67</td></tr>
@@ -450,7 +470,7 @@ fiche:`
 <ul class="l">
 <li>La régression logistique sort une probabilité ; le seuil par défaut est 0,5. <b>Monter le seuil</b> → moins de positifs prédits → precision ↑, recall ↓.</li>
 <li><code>precision_recall_curve</code> : precision et recall pour chaque seuil, pour en choisir un.</li>
-<li><b>ROC-AUC</b> : taux de vrais positifs (recall) contre taux de faux positifs FP/(FP + TN), pour tous les seuils. AUC = 0,5 : hasard ; 1 : parfait.</li>
+<li><b>ROC-AUC</b> : taux de vrais positifs (recall) contre taux de faux positifs FP/(FP + TN), pour tous les seuils. AUC = 0,5 : hasard ; 1 : parfait. <i>En clair : une seule note qui résume le modèle pour tous les seuils possibles.</i></li>
 </ul>
 </div>
 <div class="full"><pre><code>from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
@@ -536,7 +556,142 @@ oral:[
 {q:'Y a-t-il une fuite de données dans ton notebook ? Comment la corriger ?',r:'Oui : l\'imputation, l\'encodage et le scaling sont calculés sur tout le jeu avant le train_test_split. Le scaler a donc vu la moyenne et l\'écart-type du test. Impact probablement faible ici, mais c\'est une erreur de méthode. Correction : splitter d\'abord, fit les transformations sur X_train et transform sur X_test, le plus proprement avec un Pipeline + ColumnTransformer.',k:['oui','avant le split','fit sur X_train','Pipeline']},
 {q:'Comment améliorerais-tu ce modèle ?',r:'1) Corriger la fuite avec un Pipeline. 2) Mieux détecter les vip : class_weight=\'balanced\' ou ajuster le seuil, et suivre leur recall plutôt que l\'accuracy. 3) Comparer d\'autres modèles (arbre de décision, KNN) en validation croisée. 4) Choisir le scaler selon la distribution, par exemple RobustScaler pour average_price.',k:['Pipeline','class_weight','autres modèles','validation croisée']}
 ]
+},
+{
+id:'m7', t:'La méthode, notebook par notebook', ask:'Le schéma du prof et comment le réaliser dans tes 5 notebooks',
+fiche:`
+<div class="full">
+<h3 style="margin-top:0">Le schéma du prof, étape par étape</h3>
+<p>Clique sur une étape : tu vois la question à se poser, comment faire, le code, et ce que ça a donné dans tes notebooks.</p>
+<div class="flow" id="flow"></div>
+<div class="stepbox" id="stepbox" aria-live="polite"></div>
+<div class="warn"><b class="t">★ Le split n'est pas sur le schéma, mais il est indispensable</b>Place-le juste après les doublons et les erreurs évidentes, et <b>avant</b> tout ce qui calcule une statistique : la médiane pour les valeurs manquantes, la moyenne du scaler, la liste des catégories de l'encodeur. Sinon : fuite de données.</div>
+<h3>Tes 5 notebooks</h3>
+</div>
+<div class="full nbs">
+<div class="nb"><h4>Calcul matriciel</h4><div class="meta">calcul_matriciel_cours.ipynb · maths avec NumPy</div>
+<ol class="steps">
+<li>Créer vecteurs et matrices : <code>np.array([2, 3, -1])</code>.</li>
+<li>Vecteurs : <code>v + u</code>, <code>2 * v</code>, norme <code>np.linalg.norm(v)</code>, produit scalaire <code>np.dot(v, u)</code>.</li>
+<li>Matrices : transposée <code>A.T</code>, produit matriciel <code>A @ B</code>.</li>
+<li>Déterminant et inverse : <code>np.linalg.det(A)</code>, <code>np.linalg.inv(A)</code>.</li>
+<li>Résoudre Ax = b : exercice 14 (prix de deux produits) et 15 (mélange de cafés).</li>
+</ol>
+<div class="key"><b class="t">La phrase à dire</b>« <code>@</code> fait le produit matriciel, ligne × colonne. <code>*</code> multiplie case par case : ce n'est pas la même chose. »</div></div>
+
+<div class="nb"><h4>Immobilier</h4><div class="meta">real_estate.ipynb · régression linéaire résolue à la main</div>
+<ol class="steps">
+<li>Features : 4 appartements × 3 colonnes. On ajoute une colonne de 1 : <code>np.hstack((np.ones((4, 1)), features))</code> → X de taille (4, 4).</li>
+<li>Cible y de taille (4, 1) : les prix.</li>
+<li>θ = X⁻¹y : <code>np.linalg.inv(X) @ y</code>. Vérifier que <code>X_inv @ X</code> donne bien la matrice identité.</li>
+<li>Prédire : <code>np.array([1, 3000, 5, 1]) @ theta</code> ≈ 526 k$.</li>
+<li>Un 5ᵉ appartement (700 k$ en vrai) : X devient (5, 4), elle n'est plus carrée, <code>solve</code> échoue.</li>
+</ol>
+<div class="key"><b class="t">La phrase à dire</b>« Autant d'équations que d'inconnues : on résout exactement. Plus de données que d'inconnues : pas de solution exacte, on minimise l'erreur. C'est ça, la régression linéaire. »</div></div>
+
+<div class="nb"><h4>Challenge clients</h4><div class="meta">First_ML_model_Challenge · classification multiclasse</div>
+<ol class="steps">
+<li>Explorer : 9 000 clients, des cases vides et des prix négatifs.</li>
+<li>Nettoyer : retirer customer_id, hobbies (90 % vide) et les prix négatifs → 8 769 lignes.</li>
+<li>Remplir les trous : mode (gender), médiane (prix), moyenne (âge).</li>
+<li>Encoder (LabelEncoder pour la cible, OneHot pour country et gender), puis StandardScaler.</li>
+<li>Split 70/30 stratifié, régression logistique : 0,979 contre 0,69 pour la baseline.</li>
+</ol>
+<div class="key"><b class="t">La phrase à dire</b>« Mon modèle bat nettement la baseline, mais les vip sont moins bien détectés (recall 0,88). Et j'ai préparé les données avant le split : il faudrait un Pipeline. » Détails dans le <a href="#m6">module 6</a>.</div></div>
+
+<div class="nb"><h4>Assurance</h4><div class="meta">Insurance.ipynb · régression, le schéma complet</div>
+<ol class="steps">
+<li>Explorer : les fumeurs paient environ 4 fois plus ; l'obésité double presque les frais des fumeurs.</li>
+<li>Nettoyer : 1 doublon retiré, aucune case vide, outliers gardés car réels. Split 80/20 stratifié sur smoker.</li>
+<li>Feature engineering : OneHot, obese (IMC ≥ 30), âge², fumeur × IMC.</li>
+<li>Modelling en validation croisée : baseline R² ≈ 0 → linéaire 0,72 → avec les nouvelles features 0,85.</li>
+<li>Sélection : de 10 à 5 features, même score. Note finale : 0,86 en validation croisée répétée (le test donnait 0,925 : découpage chanceux).</li>
+</ol>
+<div class="key"><b class="t">La phrase à dire</b>« Le gain vient des features, pas du modèle : avec la même régression linéaire, le R² passe de 0,72 à 0,85. »</div></div>
+
+<div class="nb"><h4>Spotify</h4><div class="meta">Spotify_students.ipynb · recommandation avec KNN</div>
+<ol class="steps">
+<li>10 000 chansons décrites par 9 features (danceability, energy, tempo…).</li>
+<li>MinMaxScaler : toutes les colonnes entre 0 et 1. Sinon le tempo (0 à 200) décide seul de la distance.</li>
+<li><code>KNeighborsRegressor(n_neighbors=10).fit(X_scaled, y)</code> : KNN mémorise les chansons.</li>
+<li>La chanson de Queen passe par <code>scaler.transform</code> (pas fit_transform), puis <code>knn.kneighbors(…, n_neighbors=11)</code>.</li>
+<li>On retire Queen elle-même (distance 0), on garde 10 chansons triées par tempo : la playlist.</li>
+</ol>
+<div class="key"><b class="t">La phrase à dire</b>« Ici KNN ne prédit rien : il trouve les chansons les plus proches. Lien avec le module 1 : KNN mesure une distance, un RAG mesure un cosinus. »</div></div>
+</div>`,
+qcm:[
+{q:'Dans le schéma du prof, quelle est la toute première étape ?',o:['Data exploration','Duplicates','Modelling','Encoding'],a:0,e:'On regarde les données avant de toucher à quoi que ce soit, comme un médecin ausculte avant de prescrire.'},
+{q:'Où placer le train_test_split ?',o:['Avant toute étape qui calcule une statistique (imputation, scaling, encodage)','Tout à la fin, juste avant de noter le modèle','Après le scaling','Nulle part si les données sont propres'],a:0,e:'Sinon la médiane, la moyenne ou l\'écart-type contiennent des infos du test : fuite de données.'},
+{q:'Insurance : 139 frais « extrêmes », dont 98 % de fumeurs. Que fait-on ?',o:['On les garde : ce sont des valeurs réelles, c\'est même ce qu\'on veut modéliser','On les supprime tous','On les remplace par la médiane','On supprime la colonne charges'],a:0,e:'On supprime seulement les erreurs. Un fumeur qui coûte cher, ce n\'est pas une erreur.'},
+{q:'Challenge : des prix moyens négatifs. Que fait-on pour l\'entraînement ?',o:['On supprime ces lignes : un prix négatif est une erreur','On les garde tels quels','On les passe en valeur absolue','On les remplace par 0'],a:0,e:'Pour les nouveaux clients, en revanche, on les traite comme des NaN : chaque client doit recevoir une prédiction.'},
+{q:'Spotify : pourquoi un MinMaxScaler avant le KNN ?',o:['Le tempo (0 à 200) écraserait energy (0 à 1) dans le calcul de distance','Pour supprimer les valeurs manquantes','Pour encoder les artistes','Parce que KNN ne marche qu\'avec des entiers'],a:0,e:'KNN compare des distances : chaque colonne doit peser autant.'},
+{q:'Spotify : pourquoi demander 11 voisins pour une playlist de 10 chansons ?',o:['La chanson de départ est sa propre plus proche voisine (distance 0)','Pour avoir une chanson de secours','Parce que n_neighbors commence à 0','Pour retirer la chanson la plus lente'],a:0,e:'On la retire ensuite de la liste.'},
+{q:'Insurance : créer la colonne fumeur × IMC, c\'est…',o:['créer une nouvelle feature (une interaction)','du discretizing','de l\'encoding','du balancing'],a:0,e:'Interaction : l\'effet de l\'IMC dépend du statut fumeur. Le R² passe de 0,72 à 0,85.'},
+{q:'Insurance : obese = 1 si IMC ≥ 30, sinon 0. C\'est…',o:['du discretizing','du scaling','de l\'imputation','de la feature selection'],a:0,e:'On transforme un nombre continu en catégories, comme « froid / chaud ».'},
+{q:'Faut-il faire du balancing dans Insurance ?',o:['Non : la cible est un nombre (régression), le balancing concerne la classification','Oui, toujours','Oui, sur la colonne region','Oui, car il y a des outliers'],a:0,e:'On a quand même stratifié le split sur smoker, pour garder 20 % de fumeurs des deux côtés.'},
+{q:'À quoi sert la validation croisée ?',o:['Comparer des modèles sur le train, sans toucher au test','Remplacer le test définitivement','Remplir les valeurs manquantes','Accélérer l\'entraînement'],a:0,e:'5 examens blancs sur des morceaux du train : le vrai examen (le test) reste intact.'},
+{q:'Insurance : R² de 0,925 sur le test, 0,86 en validation croisée répétée. Quel score annonces-tu ?',o:['0,86 : le test était un découpage chanceux','0,925 : c\'est le test qui compte','La moyenne des deux','Aucun des deux'],a:0,e:'Sur 50 plis, aucun n\'atteint 0,925. Le score stable, c\'est 0,86.'},
+{q:'Immobilier : pourquoi np.linalg.solve échoue avec 5 appartements ?',o:['X est (5, 4) : elle n\'est pas carrée, il y a plus d\'équations que d\'inconnues','Les prix sont trop grands','Il manque la colonne de 1','NumPy refuse les nombres décimaux'],a:0,e:'Pas de solution exacte : on passe aux moindres carrés (régression linéaire).'},
+{q:'Calcul matriciel : différence entre A @ B et A * B ?',o:['@ = produit matriciel (ligne × colonne), * = case par case','Aucune','* = produit matriciel, @ = case par case','@ calcule le déterminant'],a:0,e:'Erreur classique : avec *, X_inv * X ne donne pas l\'identité.'},
+{q:'Deux modèles ont le même RMSE : l\'un avec 10 features, l\'autre avec 5. Lequel garder ?',o:['Celui à 5 features : à score égal, le plus simple','Celui à 10 features : plus d\'infos','Les deux en moyenne','Aucun'],a:0,e:'Plus simple = plus facile à expliquer et moins de risque d\'overfitting.'}
+],
+oral:[
+{q:'Présente la méthode de travail du prof pour un projet de ML, étape par étape.',r:'1) Explorer les données : taille, types, trous, valeurs bizarres, lien avec la cible. 2) Nettoyer : doublons, valeurs manquantes, outliers (on ne supprime que les erreurs), scaling, balancing si classes déséquilibrées. Le split train/test se fait avant tout ce qui calcule une statistique. 3) Feature engineering : encoder le texte, discrétiser si un palier compte, créer de nouvelles colonnes. 4) Feature selection : corrélations, modèle comparé à une baseline en validation croisée, retrait des features inutiles, puis réentraînement et note finale une seule fois sur le test.',k:['explorer','nettoyer','split avant les statistiques','feature engineering','baseline','note finale sur le test']},
+{q:'Comment as-tu construit le système de recommandation Spotify ?',r:'Chaque chanson est un vecteur de 9 features (danceability, energy, tempo…). J\'ai mis toutes les colonnes entre 0 et 1 avec un MinMaxScaler, sinon le tempo, qui va jusqu\'à 200, aurait dominé la distance. J\'ai entraîné un KNN, qui en fait mémorise les chansons. J\'ai mis la chanson de Queen à la même échelle avec transform, puis demandé ses 11 plus proches voisines avec kneighbors. J\'ai retiré Queen elle-même (distance 0) et trié les 10 autres par tempo.',k:['vecteur de features','MinMaxScaler','KNN / kneighbors','transform','retirer la chanson elle-même']},
+{q:'Dans le notebook Insurance, qu\'est-ce qui a le plus amélioré le modèle ?',r:'Le feature engineering. L\'exploration a montré que les fumeurs paient environ 4 fois plus et que l\'obésité double presque leurs frais : l\'effet de l\'IMC dépend du statut fumeur (une interaction). En ajoutant fumeur × IMC, fumeur × obèse et âge², le R² en validation croisée passe de 0,72 à 0,85 avec la même régression linéaire. Le gain vient des features, pas du modèle.',k:['exploration','interaction fumeur × IMC','0,72 → 0,85','même modèle']},
+{q:'Pourquoi n\'annonces-tu pas le R² de 0,925 obtenu sur le test d\'Insurance ?',r:'Parce qu\'il dépend d\'un découpage chanceux. J\'ai vérifié avec une validation croisée répétée sur le modèle déjà figé : sur 50 découpages, aucun n\'atteint 0,925, la moyenne est 0,86. Le score honnête, c\'est 0,86. Un seul test peut tomber sur des clients faciles.',k:['découpage chanceux','validation croisée répétée','50 plis','0,86']},
+{q:'Dans l\'exercice immobilier, comment passes-tu des données à une prédiction ? Que se passe-t-il avec un 5ᵉ appartement ?',r:'Je mets les features dans X avec une colonne de 1 pour le prix de base, les prix dans y, et je résous Xθ = y : θ = X⁻¹y. Pour prédire, je fais le produit scalaire du nouvel appartement (avec son 1) par θ : environ 526 k$. Avec un 5ᵉ appartement, X devient (5, 4) : elle n\'est plus carrée, donc pas inversible, et les données bruitées n\'ont pas de solution exacte. On passe aux moindres carrés, c\'est-à-dire à la régression linéaire.',k:['colonne de 1','θ = X⁻¹y','produit scalaire','pas carrée','moindres carrés']},
+{q:'Outliers : quand les supprimer, quand les garder ? Donne des exemples de tes notebooks.',r:'On les repère avec un boxplot ou la règle de l\'IQR. On supprime seulement les erreurs : dans le challenge, les prix négatifs sont impossibles, donc supprimés. On garde les valeurs extrêmes réelles : dans Insurance, les 139 frais très élevés sont surtout des fumeurs, c\'est le phénomène qu\'on veut modéliser. Si on les garde, on peut préférer un RobustScaler ou la médiane pour l\'imputation.',k:['boxplot / IQR','erreur = supprimer','réel = garder','prix négatifs','fumeurs']}
+]
 }
+];
+
+/* ============ VERSION SIMPLE (vulgarisation, affichée en tête de chaque fiche) ============ */
+const SIMPLE={
+m1:{p:'Le produit scalaire mesure à quel point deux vecteurs vont dans la même direction. Le cosinus garde uniquement la direction, sans la longueur.',
+i:'Deux personnes tirent une charrette avec des cordes. Même sens : leurs efforts s\'additionnent, le produit scalaire est positif et grand. L\'une tire sur le côté (90°) : elle n\'aide pas, il vaut 0. Sens opposés : elles se gênent, il est négatif.',
+w:[['Vecteur','une liste de nombres, qu\'on dessine comme une flèche. (3, 4) = 3 pas à droite, 4 pas en haut.'],['Norme ‖a‖','la longueur de la flèche (Pythagore) : ‖(3, 4)‖ = 5.'],['Embedding','un texte transformé en vecteur par une IA. Deux textes de sens proche donnent des flèches qui pointent dans la même direction.'],['Chunk','un morceau de document, par exemple un paragraphe.'],['RAG','une IA qui va d\'abord chercher les bons passages dans tes documents, puis répond en s\'appuyant dessus.']]},
+m2:{p:'Un système d\'équations, c\'est plusieurs indices pour retrouver plusieurs inconnues. Ax = b range ces indices dans un tableau pour que l\'ordinateur les résolve d\'un coup.',
+i:'Au café : 2 cafés + 1 croissant = 5 €, et un café coûte 1 € de plus qu\'un croissant. Deux indices, deux inconnues : café 2 €, croissant 1 €. Si les deux indices disaient la même chose, impossible de trancher : c\'est le cas det = 0.',
+w:[['Matrice A','le tableau des coefficients : une ligne par équation, une colonne par inconnue.'],['x et b','x = les inconnues qu\'on cherche ; b = les résultats connus (à droite du =).'],['Déterminant','un nombre qui dit si les indices sont vraiment différents. Différent de 0 : une seule solution. Égal à 0 : les équations se répètent ou se contredisent.'],['Inverse A⁻¹','l\'équivalent de « diviser par A » : x = A⁻¹b.'],['Moindres carrés','quand aucune solution n\'est exacte, on prend celle qui se trompe le moins au total.']]},
+m3:{p:'La dérivée est la pente de l\'erreur. Elle dit au modèle dans quel sens tourner chaque bouton (paramètre) pour se tromper moins.',
+i:'Tu descends une montagne dans le brouillard. Tu ne vois pas la vallée, mais tu sens la pente sous tes pieds. Ça descend vers la droite (dérivée négative) : tu vas à droite. Ça descend vers la gauche (positive) : tu vas à gauche. C\'est plat (nulle) : tu es au fond, ou sur un replat. Le taux d\'apprentissage, c\'est la longueur de tes pas.',
+w:[['Paramètre (poids)','un bouton réglable du modèle, comme w et b dans ŷ = w·x + b.'],['Loss (erreur)','le nombre qui mesure à quel point le modèle se trompe. Le but : le faire baisser.'],['Gradient','la liste des pentes, une par paramètre.'],['Taux d\'apprentissage η','la taille du pas : trop petit = lent, trop grand = on saute par-dessus la vallée.'],['Rétropropagation','la façon de calculer toutes ces pentes dans un réseau de neurones, couche par couche.']]},
+m4:{p:'Avant d\'entraîner un modèle, on prépare les données : on nettoie, on traduit le texte en nombres, on met tout à la même échelle. Puis le modèle révise sur une partie et on le note sur l\'autre.',
+i:'Le modèle est un élève. Le train = ses fiches de révision, le test = le sujet d\'examen. S\'il voit le sujet en révisant (fuite de données), sa note ne veut plus rien dire. S\'il apprend ses fiches par cœur sans comprendre (overfitting), il rate l\'examen.',
+w:[['Feature (X)','une colonne qui sert à prédire : âge, prix, pays…'],['Cible (y)','ce qu\'on veut prédire : le type de client, le prix.'],['fit / transform','fit = apprendre une règle sur les données (une moyenne, une liste de catégories). transform = appliquer cette règle.'],['Encoding','traduire du texte en nombres, car le modèle ne calcule qu\'avec des nombres.'],['Scaling','mettre les colonnes à la même échelle, comme convertir des km et des m dans la même unité.']]},
+m5:{p:'Une métrique, c\'est la note du modèle. En régression : de combien il se trompe. En classification : combien de bonnes réponses, et surtout quel genre d\'erreurs.',
+i:'Une alarme incendie. Precision : quand l\'alarme sonne, y a-t-il vraiment le feu ? (peu de fausses alertes). Recall : quand il y a le feu, l\'alarme sonne-t-elle ? (aucun incendie raté). Pour une alarme incendie, on veut surtout un bon recall.',
+w:[['TP / TN','vrai positif / vrai négatif : le modèle a eu raison.'],['FP','faux positif : fausse alerte (l\'alarme sonne sans feu).'],['FN','faux négatif : oubli (le feu sans alarme).'],['Astuce de lecture','le 2ᵉ mot (positif / négatif) = ce que le modèle a dit ; le 1er (vrai / faux) = s\'il avait raison.'],['Baseline','le score d\'un modèle « bête » qui donne toujours la même réponse. Le vrai modèle doit faire nettement mieux.']]},
+m6:{p:'Présenter ton notebook, c\'est raconter une histoire en 3 actes : le problème, ce que tu as fait et pourquoi, ce que ça donne avec ses limites.',
+i:'Comme un guide de musée : chaque étape a son « pourquoi ». « J\'ai pris la médiane parce qu\'il y avait des outliers » vaut bien plus que « j\'ai rempli les trous ».',
+w:[['Classification multiclasse','prédire une catégorie parmi plus de deux (ici occasional, frequent, vip).'],['Fuite de données','le modèle a « vu » un peu du test pendant la préparation : sa note est trop optimiste.'],['Pipeline','une chaîne « préparation + modèle » qu\'on fit d\'un coup sur le train : ça empêche la fuite.'],['class_weight','donner plus de poids aux classes rares (les vip) pendant l\'apprentissage.']]},
+m7:{p:'Tous les notebooks suivent la même recette : explorer, nettoyer, fabriquer les bonnes colonnes, puis choisir et noter le modèle. Seuls les ingrédients changent.',
+i:'Une recette de cuisine : on regarde ce qu\'il y a dans le frigo (exploration), on lave et on trie (nettoyage), on coupe et on assaisonne (feature engineering), on goûte et on ajuste (modelling), puis on sert une seule fois (la note finale sur le test).',
+w:[['Validation croisée','on coupe le train en 5 parts et on note le modèle 5 fois, en changeant à chaque fois la part qui sert d\'examen. Comme passer 5 examens blancs au lieu d\'un.'],['Feature engineering','fabriquer de meilleures colonnes à partir des colonnes existantes.'],['Interaction','l\'effet d\'une colonne dépend d\'une autre : l\'IMC compte beaucoup plus chez les fumeurs.'],['KNN','« K plus proches voisins » : des points proches se ressemblent.'],['Permutation importance','on mélange une colonne au hasard : si l\'erreur monte, la colonne était utile.']]}
+};
+const simpleHTML=s=>s?`<div class="full simple"><div><b class="t">En une phrase</b><p>${s.p}</p><b class="t">L'image à retenir</b><p>${s.i}</p></div><div><b class="t">Les mots à connaître</b><dl>${s.w.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></div>`:'';
+
+/* ============ SCHÉMA DU PROF (module 7) ============ */
+const FLOW=[
+{g:'1. Explorer',steps:[
+{n:'Data exploration',q:'À quoi ressemblent mes données ?',img:'Un médecin ausculte avant de prescrire.',how:'Regarder la taille, les types, les cases vides, les valeurs bizarres, puis la cible et ce qui la fait bouger (histogramme, nuage de points).',code:'df.info()\ndf.describe()\ndf["col"].value_counts()\ndf.isna().mean()',ex:'Challenge : describe() révèle des prix négatifs. Insurance : les fumeurs paient environ 4 fois plus.'}]},
+{g:'2. Nettoyer',steps:[
+{n:'Duplicates',q:'Une même ligne apparaît-elle deux fois ?',img:'Si la même question tombe en révision et à l\'examen, la note est faussée.',how:'Compter puis supprimer les doublons, avant de séparer X/y et train/test.',code:'df.duplicated().sum()\ndf = df.drop_duplicates()',ex:'Insurance : 1 doublon retiré, il reste 1 337 lignes.'},
+{n:'Split train/test ★',star:1,q:'Sur quoi le modèle révise-t-il, et sur quoi le note-t-on ?',img:'Fiches de révision (train) et sujet d\'examen (test) : on ne regarde pas le sujet avant.',how:'Séparer avant tout ce qui calcule une statistique. stratify garde les proportions, random_state rend le tirage reproductible.',code:'X_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.3, stratify=y, random_state=42)',ex:'Challenge : 70/30 stratifié sur le type de client. Insurance : 80/20 stratifié sur smoker (20 % de fumeurs des deux côtés).'},
+{n:'Missing data',q:'Que faire des cases vides ?',img:'Un questionnaire avec des réponses oubliées : on devine raisonnablement, ou on jette la question si presque personne n\'a répondu.',how:'Moyenne (distribution normale), médiane (outliers), mode (texte). Colonne vide à plus de 40 % environ : la supprimer. Les valeurs de remplissage sont calculées sur le train.',code:'df.isna().mean()\nimputer = SimpleImputer(strategy="median")\nX_train[["price"]] = imputer.fit_transform(X_train[["price"]])',ex:'Challenge : hobbies (90 % vide) supprimée ; prix → médiane ; âge → moyenne ; gender → mode. Insurance : aucune case vide.'},
+{n:'Outliers',q:'Ces valeurs extrêmes sont-elles des erreurs ou la réalité ?',img:'Un client à 63 000 € de frais n\'est pas forcément une faute de frappe.',how:'Repérer avec un boxplot ou la règle de l\'IQR (en dehors de Q1 − 1,5 × IQR et Q3 + 1,5 × IQR). Supprimer seulement les erreurs.',code:'q1, q3 = df["x"].quantile([0.25, 0.75])\niqr = q3 - q1\nextremes = (df["x"] < q1 - 1.5 * iqr) | (df["x"] > q3 + 1.5 * iqr)',ex:'Challenge : prix négatifs = erreurs → supprimés. Insurance : 139 frais extrêmes gardés, 98 % sont des fumeurs.'},
+{n:'Scaling',q:'Mes colonnes sont-elles comparables ?',img:'Comparer des mètres et des kilomètres sans convertir.',how:'StandardScaler (cas général), MinMaxScaler (entre 0 et 1, algorithmes à distance), RobustScaler (outliers). fit sur le train seulement.',code:'scaler = StandardScaler()\nX_train_s = scaler.fit_transform(X_train)\nX_test_s = scaler.transform(X_test)',ex:'Spotify : MinMaxScaler, sinon le tempo (0 à 200) écrase energy (0 à 1). Challenge : StandardScaler sur 4 colonnes.'},
+{n:'Balancing',q:'Une classe est-elle beaucoup plus rare que les autres ?',img:'Une classe de 93 élèves et 7 vip : le modèle apprend surtout la majorité.',how:'Seulement en classification. Split stratifié, class_weight="balanced", et suivre recall et F1 plutôt que l\'accuracy.',code:'LogisticRegression(class_weight="balanced")',ex:'Challenge : vip = 7 % → split stratifié, recall vip de 0,88 à surveiller. Insurance : régression, donc pas de balancing.'}]},
+{g:'3. Fabriquer les features',steps:[
+{n:'Encoding',q:'Comment transformer le texte en nombres ?',img:'Traduire la recette dans la langue du cuisinier : le modèle ne lit que des nombres.',how:'OneHotEncoder (pas d\'ordre), OrdinalEncoder (un ordre existe), LabelEncoder (la cible). drop="if_binary" ou drop="first" évite une colonne redondante.',code:'encoder = OneHotEncoder(drop="if_binary")\nencoder.fit_transform(X_train[["country", "gender"]])',ex:'Challenge : country → 3 colonnes, gender → 1. Insurance : sex, smoker, region avec drop="first".'},
+{n:'Discretizing',q:'Faut-il transformer un nombre en catégories ?',img:'Passer de la température exacte à « froid, doux, chaud ».',how:'Découper avec un seuil ou des tranches quand l\'effet apparaît à partir d\'un palier.',code:'df["obese"] = (df["bmi"] >= 30).astype(int)\npd.cut(df["age"], bins=[0, 30, 50, 100])',ex:'Insurance : obese = IMC ≥ 30, car l\'obésité double presque les frais des fumeurs.'},
+{n:'Create new features',q:'Puis-je combiner des colonnes pour aider le modèle ?',img:'Donner au modèle un indice qu\'il ne peut pas deviner seul.',how:'Créer des colonnes à partir de ce que l\'exploration a montré : un carré (effet qui accélère), un produit de deux colonnes (interaction).',code:'df["age_squared"] = df["age"] ** 2\ndf["smoker_bmi"] = (df["smoker"] == "yes") * df["bmi"]',ex:'Insurance : R² de 0,72 à 0,85 avec le même modèle. Le gain vient des features.'}]},
+{g:'4. Choisir et noter',steps:[
+{n:'Feature correlation',q:'Quelles colonnes sont liées à la cible, ou entre elles ?',img:'Repérer qui travaille vraiment dans une équipe, et qui fait doublon.',how:'Matrice de corrélation sur le train. Forte corrélation avec la cible : colonne utile. Deux features très corrélées entre elles : redondance possible.',code:'X_train.assign(y=y_train).corr()',ex:'Insurance : smoker_bmi est corrélée à 0,84 avec les frais.'},
+{n:'Modelling',q:'Mon modèle fait-il mieux qu\'un modèle bête ?',img:'D\'abord battre l\'élève qui répond toujours la même chose.',how:'Toujours une baseline (la moyenne ou la classe majoritaire). Comparer les modèles par validation croisée sur le train, sans toucher au test.',code:'DummyRegressor().fit(X_train, y_train)\ncross_validate(model, X_train, y_train, cv=5)',ex:'Challenge : baseline 0,69 contre 0,98. Insurance : baseline R² ≈ 0, linéaire 0,72, avec features 0,85.'},
+{n:'Feature selection',q:'Toutes mes colonnes servent-elles ?',img:'Retirer les ingrédients qu\'on ne goûte pas.',how:'Retirer une colonne et regarder si le score bouge. À score égal, garder le modèle le plus simple.',code:'permutation_importance(model, X_train, y_train)',ex:'Insurance : de 10 à 5 features, même RMSE (≈ 4 600).'},
+{n:'Remodel',q:'Quelle est la vraie note du modèle final ?',img:'L\'examen final : une seule fois, sans retouche après.',how:'Réentraîner le modèle choisi sur tout le train, le noter une seule fois sur le test, puis vérifier que ce score est stable.',code:'final = model.fit(X_train, y_train)\nfinal.score(X_test, y_test)',ex:'Insurance : 0,925 sur le test, mais 0,86 en validation croisée répétée. On annonce 0,86.'}]}
 ];
 
 /* ============ ÉTAT (localStorage) ============ */
@@ -584,7 +739,7 @@ function renderHome(){
   const lastExam=S.exams.length?S.exams[S.exams.length-1]:null;
   app.innerHTML=`
   <h1>Révision ML pour l'oral</h1>
-  <p class="lead">6 modules calés sur la liste du prof. Pour chacun : une fiche d'un écran, un QCM corrigé, puis le mode oral, où tu réponds à voix haute avant de voir la réponse modèle.</p>
+  <p class="lead">${M.length} modules calés sur la liste du prof. Pour chacun : une fiche qui commence par la version simple, un QCM corrigé, puis le mode oral, où tu réponds à voix haute avant de voir la réponse modèle.</p>
   <div class="home">
     <div class="scroll"><table class="plan"><thead><tr><th></th><th>Module et ce que le prof attend</th><th>Meilleur QCM</th><th>Oral maîtrisé</th></tr></thead><tbody>${rows}</tbody></table></div>
     <aside class="verdict">
@@ -605,7 +760,7 @@ function renderHome(){
 function renderModule(m,tab){
   const i=M.indexOf(m);
   app.innerHTML=`
-  <div class="mhead"><div><div class="meter">Module ${i+1} sur 6</div><h2>${m.t}</h2><div class="meter">${m.ask}</div></div>
+  <div class="mhead"><div><div class="meter">Module ${i+1} sur ${M.length}</div><h2>${m.t}</h2><div class="meter">${m.ask}</div></div>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-fiche" aria-selected="${tab==='fiche'}">Fiche</button>
     <button type="button" role="tab" id="tab-qcm" aria-selected="${tab==='qcm'}">QCM (${m.qcm.length})</button>
@@ -617,10 +772,11 @@ function renderModule(m,tab){
   document.getElementById('tab-oral').onclick=()=>renderModule(m,'oral');
   const pane=document.getElementById('pane');
   if(tab==='fiche'){
-    pane.innerHTML=`<div class="fiche">${m.fiche}</div><div class="nav2"><button class="main" type="button" id="goq">Passer au QCM</button></div>`;
+    pane.innerHTML=`<div class="fiche">${simpleHTML(SIMPLE[m.id])}${m.fiche}</div><div class="nav2"><button class="main" type="button" id="goq">Passer au QCM</button></div>`;
     document.getElementById('goq').onclick=()=>renderModule(m,'qcm');
     if(m.id==='m1')initDot();
     if(m.id==='m3')initGD();
+    if(m.id==='m7')initFlow();
   }
   if(tab==='qcm')runQuiz(pane,m.qcm.map(q=>Object.assign({mid:m.id},q)),res=>{
     if(res>(S.best[m.id]||0)){S.best[m.id]=res;save();}
@@ -704,7 +860,7 @@ function renderExamIntro(){
   const hist=S.exams.slice(-5).reverse();
   app.innerHTML=`<div class="mhead"><div><div class="meter">Toutes les notions mélangées</div><h2>Examen blanc</h2></div></div>
   <div class="fiche"><div>
-  <p>20 questions de QCM tirées au hasard dans les 6 modules, puis 5 questions orales. Compte environ 25 minutes. Pour l'oral, sois honnête : « Je savais » seulement si tu as dit l'essentiel.</p>
+  <p>20 questions de QCM tirées au hasard dans les ${M.length} modules, puis 5 questions orales. Compte environ 25 minutes. Pour l'oral, sois honnête : « Je savais » seulement si tu as dit l'essentiel.</p>
   <div class="nav2"><button class="main" type="button" id="start">Commencer l'examen</button></div></div>
   <div>${hist.length?`<h3 style="margin-top:0">Tes derniers examens</h3>${hist.map(e=>`<div class="meter">${e.d} · QCM ${e.q}/20 · oral ${e.o}/5</div><div class="bar"><i style="width:${pct((e.q+e.o*4)/40)}%"></i></div><br>`).join('')}`:''}</div></div>`;
   document.getElementById('start').onclick=runExam;
@@ -712,7 +868,7 @@ function renderExamIntro(){
 function runExam(){
   app.innerHTML=`<div class="mhead"><div><div class="meter" id="phase">Partie 1 sur 2 : QCM</div><h2>Examen blanc</h2></div></div><div id="pane"></div>`;
   const pane=document.getElementById('pane');
-  const per=[4,3,4,4,3,2];
+  const per=[3,3,3,3,3,2,3];  // 20 QCM au total, répartis sur les 7 modules
   const qs=M.flatMap((m,i)=>shuffle(m.qcm).slice(0,per[i]).map(q=>Object.assign({mid:m.id},q)));
   const ors=shuffle(M.flatMap(m=>m.oral.map((q,j)=>Object.assign({key:m.id+'-'+j},q)))).slice(0,5);
   let qScore=0;
@@ -770,6 +926,23 @@ function initGD(){
     v.style.color=e>1?'var(--brick)':'';
   };
   eta.oninput=draw;draw();
+}
+
+function initFlow(){
+  const flow=document.getElementById('flow'),box=document.getElementById('stepbox');
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const all=FLOW.flatMap(g=>g.steps);
+  flow.innerHTML=FLOW.map(g=>`<div class="grp"><b>${g.g}</b>${g.steps.map(st=>`<button type="button" class="${st.star?'star':''}" data-i="${all.indexOf(st)}" aria-pressed="false">${st.n}</button>`).join('')}</div>`).join('');
+  const btns=[...flow.querySelectorAll('button')];
+  const show=i=>{
+    const st=all[i];
+    btns.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));
+    box.innerHTML=`<div class="meter">Étape ${i+1} sur ${all.length}</div><h4>${st.n} : ${st.q}</h4>
+    <p class="img">${st.img}</p><p><b>Comment :</b> ${st.how}</p>
+    <pre><code>${esc(st.code)}</code></pre><p style="margin:0"><b>Dans tes notebooks :</b> ${st.ex}</p>`;
+  };
+  btns.forEach(b=>b.onclick=()=>show(+b.dataset.i));
+  show(0);
 }
 
 window.addEventListener('hashchange',route);
