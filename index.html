@@ -360,7 +360,7 @@ oral:[
 ]
 },
 {
-id:'m4', t:'Workflow ML : préparer, entraîner, évaluer', ask:'Scaling, OneHotEncoder, split, baseline, choix de la métrique',
+id:'m4', t:'Workflow ML : préparer, entraîner, évaluer', ask:'Scaling, OneHotEncoder, split, valeurs manquantes',
 fiche:`
 <div>
 <h3>Quel type de problème ?</h3>
@@ -378,7 +378,7 @@ fiche:`
 <li><b>Valeurs manquantes</b> : moyenne si distribution normale, médiane si outliers, mode pour du texte. Colonne trop vide (> ~40 %) → la supprimer.</li>
 <li><b>Encoder</b> le texte en nombres.</li>
 <li><b>Scaler</b> les nombres.</li>
-<li><b>Entraîner</b> (<code>fit</code> sur X_train) puis <b>évaluer</b> sur X_test, contre une <b>baseline</b>.</li>
+<li><b>Entraîner</b> (<code>fit</code> sur X_train) puis <b>évaluer</b> sur X_test, contre une <b>baseline</b> (expliquée dans le <a href="#m5">module 5</a>).</li>
 <li><b>Prédire</b> de nouvelles données avec <b>exactement</b> les mêmes transformations.</li>
 </ol>
 <div class="warn"><b class="t">La règle d'or : fit sur le train uniquement</b><code>fit_transform</code> sur X_train, puis seulement <code>transform</code> sur X_test et les nouvelles données. Sinon, des infos du test (sa moyenne, ses catégories) fuient dans l'entraînement : c'est la <b>fuite de données</b> (<i>data leakage</i>), et le score de test devient trop optimiste.</div>
@@ -419,61 +419,6 @@ fiche:`
 <li><b>transform sur X_test</b> : on applique les valeurs du train, sans rien recalculer.</li>
 </ol>
 <div class="key"><b class="t">La phrase à dire</b>« Le scaler apprend une moyenne et un écart-type. Je l'ajuste donc sur le train seulement, sinon des informations du test fuient dans l'entraînement. » La même règle vaut pour l'imputation et l'encodage.</div>
-</div>
-<div class="full" id="baseline">
-<h3>La baseline : le score à battre</h3>
-<p>Une baseline est un modèle très simple qui <b>n'utilise pas les features</b> et donne toujours la même réponse. Elle sert de point de comparaison : un score seul ne dit pas si le modèle a appris quelque chose.</p>
-<div class="scroll"><table class="t"><thead><tr><th></th><th>Classification : challenge clients</th><th>Régression : Insurance</th></tr></thead><tbody>
-<tr><th>Question</th><td>Quel est le type de ce client ?</td><td>Combien coûtera cet assuré ?</td></tr>
-<tr><th>Réponse de la baseline</th><td>toujours la <b>classe majoritaire</b> : occasional</td><td>toujours la <b>moyenne</b> des frais du train</td></tr>
-<tr><th>Score de la baseline</th><td>accuracy 0,69, car 69 % des clients sont occasional</td><td>RMSE ≈ 12 098, R² ≈ 0</td></tr>
-<tr><th>Score du modèle</th><td>accuracy 0,98</td><td>RMSE ≈ 4 613, R² ≈ 0,85</td></tr>
-<tr><th>Conclusion</th><td>le modèle a appris : +29 points</td><td>le modèle a appris : erreur divisée par 2,6</td></tr>
-</tbody></table></div>
-<pre><code># classification : la classe la plus fréquente
-DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
-# régression : la moyenne
-DummyRegressor(strategy="mean").fit(X_train, y_train)</code></pre>
-<div class="warn"><b class="t">Piège</b>90 % d'accuracy peut être un mauvais score. Si 90 % des patients sont sains, répondre toujours « sain » donne déjà 0,90, sans trouver un seul malade (recall = 0).</div>
-</div>
-<div class="full" id="choisir-metrique">
-<h3>Recall ou precision : comment choisir ?</h3>
-<div class="f">precision = TP / (TP + FP)<br>recall &nbsp; &nbsp;= TP / (TP + FN)</div>
-<p>Le haut de la fraction est le même : TP. Seul le bas change : <b>FP</b> (fausses alertes) pour la precision, <b>FN</b> (oublis) pour le recall.</p>
-<h3>Pourquoi l'une monte quand l'autre baisse</h3>
-<p>Le modèle donne une probabilité, et le <b>seuil</b> décide à partir de quand on répond « positif ».</p>
-<ul class="l">
-<li><b>On baisse le seuil</b> : le modèle dit plus souvent « positif ». Moins d'oublis (FN ↓), donc recall ↑. Mais plus de fausses alertes (FP ↑), donc precision ↓ en général.</li>
-<li><b>On monte le seuil</b> : il ne dit « positif » que s'il est très sûr. FP ↓, donc precision ↑ en général. Mais FN ↑, donc recall ↓.</li>
-</ul>
-<p>Deux exemples, avec des chiffres inventés pour l'illustration.</p>
-<p><b>Exemple 1 : maladie</b> (100 malades sur 1 000 patients)</p>
-<div class="scroll"><table class="t"><thead><tr><th>Seuil</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr></thead><tbody>
-<tr><td>0,8</td><td>50</td><td>10</td><td>50</td><td>50/60<br>= 0,83</td><td>50/100<br>= 0,50</td></tr>
-<tr><td>0,5</td><td>80</td><td>40</td><td>20</td><td>80/120<br>= 0,67</td><td>80/100<br>= 0,80</td></tr>
-<tr><td><b>0,2 ✓</b></td><td>95</td><td>190</td><td><b>5</b></td><td>95/285<br>= 0,33</td><td><b>95/100<br>= 0,95</b></td></tr>
-</tbody></table></div>
-<p>On choisit le <b>recall</b> : 190 personnes passent un examen de plus pour rien, mais 5 malades seulement sont oubliés, au lieu de 50.</p>
-<p><b>Exemple 2 : spam</b> (200 spams sur 1 000 mails)</p>
-<div class="scroll"><table class="t"><thead><tr><th>Seuil</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr></thead><tbody>
-<tr><td>0,2</td><td>190</td><td>110</td><td>10</td><td>190/300<br>= 0,63</td><td>190/200<br>= 0,95</td></tr>
-<tr><td>0,5</td><td>170</td><td>30</td><td>30</td><td>170/200<br>= 0,85</td><td>170/200<br>= 0,85</td></tr>
-<tr><td><b>0,9 ✓</b></td><td>120</td><td><b>1</b></td><td>80</td><td><b>120/121<br>= 0,99</b></td><td>120/200<br>= 0,60</td></tr>
-</tbody></table></div>
-<p>On choisit la <b>precision</b> : 80 spams arrivent dans la boîte, mais un seul vrai mail est perdu, au lieu de 110.</p>
-<div class="warn"><b class="t">À formuler avec précision</b>« Relation inverse » veut dire <b>compromis</b>, pas formule exacte du type precision = 1 / recall. Quand le seuil monte, le recall ne peut que baisser ou rester stable ; la precision monte en général, pas à chaque fois. Et un meilleur modèle peut améliorer les deux.</div>
-<h3>Question du prof : la démarche, étape par étape</h3>
-<div class="scroll"><table class="t"><thead><tr><th>Étape</th><th>Maladie</th><th>Spam</th></tr></thead><tbody>
-<tr><td><b>1. Que prédit-on ?</b> Un nombre → MAE, RMSE, R². Une catégorie → on continue.</td><td>une catégorie</td><td>une catégorie</td></tr>
-<tr><td><b>2. Quelle est la classe positive ?</b></td><td>malade = 1</td><td>spam = 1</td></tr>
-<tr><td><b>3. Que veut dire un FP ?</b></td><td>un patient sain inquiété, un examen de plus</td><td>un vrai mail jeté</td></tr>
-<tr><td><b>4. Que veut dire un FN ?</b></td><td>un malade non soigné</td><td>un spam dans la boîte</td></tr>
-<tr><td><b>5. Laquelle coûte le plus cher ?</b></td><td>le FN</td><td>le FP</td></tr>
-<tr><td><b>6. Quelle métrique ?</b> FN grave → recall. FP grave → precision. Les deux → F1.</td><td><b>recall</b></td><td><b>precision</b></td></tr>
-<tr><td><b>7. Régler et vérifier.</b> Ajuster le seuil sur des données de validation, surveiller l'autre métrique, comparer à la baseline.</td><td>baisser le seuil</td><td>monter le seuil</td></tr>
-</tbody></table></div>
-<p>L'accuracy convient seulement si les classes sont équilibrées <b>et</b> si les deux erreurs ont un coût proche.</p>
-<div class="key"><b class="t">La phrase à dire</b>« Je définis la classe positive, je traduis FP et FN en conséquences réelles, puis je choisis la métrique qui réduit l'erreur la plus coûteuse. »</div>
 </div>`,
 qcm:[
 {q:'Prédire le type de client (occasional, frequent, vip) à partir de données étiquetées est…',o:['une classification supervisée multiclasse','une régression','du clustering','de l\'apprentissage par renforcement'],a:0,e:'On connaît la bonne réponse (supervisé), c\'est une catégorie (classification), 3 classes (multiclasse).'},
@@ -492,9 +437,7 @@ qcm:[
 {q:'Pourquoi supprimer customer_id des features ?',o:['C\'est un identifiant sans information, le modèle pourrait l\'apprendre par cœur','Il contient des valeurs manquantes','Il est en texte','Il est trop corrélé à la cible'],a:0,e:'Valeurs uniques, aucun lien avec le comportement du client.'},
 {q:'stratify=y dans train_test_split sert à…',o:['garder les mêmes proportions de classes dans train et test','mélanger les colonnes','rendre le split reproductible','équilibrer artificiellement les classes'],a:0,e:'Reproductible = random_state. stratify protège les petites classes (vip = 7 %).'},
 {q:'La régression logistique renvoie…',o:['une probabilité (sigmoïde), puis une classe avec un seuil de 0,5','un prix','un cluster','une distance'],a:0,e:'Malgré son nom, c\'est un algorithme de classification.'},
-{q:'Pourquoi ajuster le scaler après le split ?',o:['Il apprend une moyenne et un écart-type, qui ne doivent venir que du train','Le scaler ne fonctionne pas sur un grand tableau','Pour que le test ait exactement une moyenne de 0','Pour garder les proportions de classes'],a:0,e:'Un fit sur toutes les données ferait entrer des informations du test dans l\'entraînement.'},
-{q:'Quelle baseline pour prédire des frais d\'assurance ?',o:['Toujours prédire la moyenne des frais du train','Toujours prédire la classe majoritaire','Toujours prédire 0,5','Une régression linéaire avec toutes les features'],a:0,e:'Régression → la moyenne (R² ≈ 0). La classe majoritaire, c\'est pour la classification.'},
-{q:'On baisse le seuil de décision de 0,5 à 0,2. En général…',o:['recall ↑ et precision ↓','recall ↓ et precision ↑','les deux montent','seule l\'accuracy change'],a:0,e:'Plus de réponses « positif » : moins d\'oublis (FN), mais plus de fausses alertes (FP).'}
+{q:'Pourquoi ajuster le scaler après le split ?',o:['Il apprend une moyenne et un écart-type, qui ne doivent venir que du train','Le scaler ne fonctionne pas sur un grand tableau','Pour que le test ait exactement une moyenne de 0','Pour garder les proportions de classes'],a:0,e:'Un fit sur toutes les données ferait entrer des informations du test dans l\'entraînement.'}
 ],
 oral:[
 {q:'Décris les étapes pour préparer, entraîner et évaluer un modèle prédictif.',r:'1) Explorer (info, describe, boxplot). 2) Nettoyer : doublons, colonnes inutiles, erreurs. 3) Séparer X et y. 4) Split train/test. 5) Remplir les valeurs manquantes. 6) Encoder le texte. 7) Scaler les nombres. Pour 5 à 7 : fit sur le train, transform sur le test. 8) Entraîner sur le train, évaluer sur le test avec une métrique adaptée et une baseline. 9) Prédire les nouvelles données avec les mêmes transformations.',k:['explorer','nettoyer','split train/test','encoder / scaler','fit sur le train','baseline']},
@@ -503,12 +446,11 @@ oral:[
 {q:'Pourquoi sépare-t-on train et test ? Et pourquoi fit seulement sur le train ?',r:'Pour mesurer si le modèle marche sur des données qu\'il n\'a jamais vues : on révise sur le train, on passe l\'examen sur le test. Les transformations (moyenne d\'imputation, scaler, encodeur) apprennent des statistiques : si on les calcule sur tout le jeu, des infos du test fuient dans l\'entraînement (fuite de données) et le score de test est trop optimiste. Donc fit_transform sur le train, transform sur le test.',k:['données jamais vues','généralisation','fuite de données','fit_transform / transform']},
 {q:'Moyenne ou médiane pour remplir des valeurs manquantes ? Et pour du texte ?',r:'Moyenne si la distribution est à peu près normale. Médiane s\'il y a des outliers ou une distribution asymétrique, car quelques valeurs extrêmes tirent la moyenne mais presque pas la médiane. Pour du texte : le mode. Si la colonne est trop vide (plus de 40 % environ), on la supprime plutôt que d\'inventer des données.',k:['moyenne si normale','médiane si outliers','mode pour catégories','supprimer si trop vide']},
 {q:'Qu\'est-ce que l\'overfitting et comment le repérer ?',r:'Le modèle apprend par cœur les exemples d\'entraînement, y compris le bruit, au lieu de la logique générale. Il est très bon sur le train et mauvais sur de nouvelles données. On le repère par un grand écart entre score train et score test. Remèdes : modèle plus simple, plus de données, moins de features, régularisation, validation croisée.',k:['par cœur','train ≫ test','généraliser','remèdes']},
-{q:'Pourquoi le scaler vient-il après le split train/test ?',r:'Parce que le scaler apprend quelque chose : la moyenne et l\'écart-type de chaque colonne. Si je l\'ajuste avant le split, ces valeurs contiennent des informations du test : c\'est une fuite de données, et la note finale n\'est plus fiable. Je fais donc le split, puis fit_transform sur le train, puis transform sur le test avec les valeurs du train. La même règle vaut pour l\'imputation et l\'encodage.',k:['moyenne et écart-type','fuite de données','fit_transform sur train','transform sur test']},
-{q:'Étape par étape, comment choisis-tu la métrique pertinente ?',r:'1) Je regarde ce que je prédis : un nombre → MAE, RMSE ou R² ; une catégorie → je continue. 2) Je définis la classe positive. 3) Je traduis le faux positif et le faux négatif en conséquences réelles. 4) Je cherche l\'erreur la plus coûteuse. 5) Faux négatif grave → recall, comme pour une maladie. Faux positif grave → precision, comme pour un filtre anti-spam. Les deux → F1. 6) J\'ajuste le seuil sur des données de validation, en surveillant l\'autre métrique car améliorer l\'une dégrade en général l\'autre, et je compare à la baseline.',k:['type de problème','classe positive','FP et FN concrets','erreur la plus coûteuse','seuil','baseline']}
+{q:'Pourquoi le scaler vient-il après le split train/test ?',r:'Parce que le scaler apprend quelque chose : la moyenne et l\'écart-type de chaque colonne. Si je l\'ajuste avant le split, ces valeurs contiennent des informations du test : c\'est une fuite de données, et la note finale n\'est plus fiable. Je fais donc le split, puis fit_transform sur le train, puis transform sur le test avec les valeurs du train. La même règle vaut pour l\'imputation et l\'encodage.',k:['moyenne et écart-type','fuite de données','fit_transform sur train','transform sur test']}
 ]
 },
 {
-id:'m5', t:'Métriques d\'évaluation', ask:'Régression (MSE, RMSE, MAE, R²) et classification (accuracy, precision vs recall)',
+id:'m5', t:'Métriques d\'évaluation', ask:'Régression (MSE, RMSE, MAE, R²) et classification (accuracy, precision vs recall), baseline',
 fiche:`
 <div>
 <h3>Régression : la cible est un nombre</h3>
@@ -549,6 +491,61 @@ fiche:`
 <li><b>ROC-AUC</b> : taux de vrais positifs (recall) contre taux de faux positifs FP/(FP + TN), pour tous les seuils. AUC = 0,5 : hasard ; 1 : parfait. <i>En clair : une seule note qui résume le modèle pour tous les seuils possibles.</i></li>
 </ul>
 </div>
+<div class="full" id="baseline">
+<h3>La baseline : le score à battre</h3>
+<p>Une baseline est un modèle très simple qui <b>n'utilise pas les features</b> et donne toujours la même réponse. Elle sert de point de comparaison : un score seul ne dit pas si le modèle a appris quelque chose.</p>
+<div class="scroll"><table class="t"><thead><tr><th></th><th>Classification : challenge clients</th><th>Régression : Insurance</th></tr></thead><tbody>
+<tr><th>Question</th><td>Quel est le type de ce client ?</td><td>Combien coûtera cet assuré ?</td></tr>
+<tr><th>Réponse de la baseline</th><td>toujours la <b>classe majoritaire</b> : occasional</td><td>toujours la <b>moyenne</b> des frais du train</td></tr>
+<tr><th>Score de la baseline</th><td>accuracy 0,69, car 69 % des clients sont occasional</td><td>RMSE ≈ 12 098, R² ≈ 0</td></tr>
+<tr><th>Score du modèle</th><td>accuracy 0,98</td><td>RMSE ≈ 4 613, R² ≈ 0,85</td></tr>
+<tr><th>Conclusion</th><td>le modèle a appris : +29 points</td><td>le modèle a appris : erreur divisée par 2,6</td></tr>
+</tbody></table></div>
+<pre><code># classification : la classe la plus fréquente
+DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
+# régression : la moyenne
+DummyRegressor(strategy="mean").fit(X_train, y_train)</code></pre>
+<div class="key"><b class="t">La phrase à dire</b>« Ma baseline fait 0,69 et mon modèle 0,98 : il a donc appris quelque chose dans les features. »</div>
+</div>
+<div class="full" id="choisir-metrique">
+<h3>Recall ou precision : comment choisir ?</h3>
+<div class="f">precision = TP / (TP + FP)<br>recall &nbsp; &nbsp;= TP / (TP + FN)</div>
+<p>Le haut de la fraction est le même : TP. Seul le bas change : <b>FP</b> (fausses alertes) pour la precision, <b>FN</b> (oublis) pour le recall.</p>
+<h3>Pourquoi l'une monte quand l'autre baisse</h3>
+<p>Le modèle donne une probabilité, et le <b>seuil</b> décide à partir de quand on répond « positif ».</p>
+<ul class="l">
+<li><b>On baisse le seuil</b> : le modèle dit plus souvent « positif ». Moins d'oublis (FN ↓), donc recall ↑. Mais plus de fausses alertes (FP ↑), donc precision ↓ en général.</li>
+<li><b>On monte le seuil</b> : il ne dit « positif » que s'il est très sûr. FP ↓, donc precision ↑ en général. Mais FN ↑, donc recall ↓.</li>
+</ul>
+<p>Deux exemples, avec des chiffres inventés pour l'illustration.</p>
+<p><b>Exemple 1 : maladie</b> (100 malades sur 1 000 patients)</p>
+<div class="scroll"><table class="t"><thead><tr><th>Seuil</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr></thead><tbody>
+<tr><td>0,8</td><td>50</td><td>10</td><td>50</td><td>50/60<br>= 0,83</td><td>50/100<br>= 0,50</td></tr>
+<tr><td>0,5</td><td>80</td><td>40</td><td>20</td><td>80/120<br>= 0,67</td><td>80/100<br>= 0,80</td></tr>
+<tr><td><b>0,2 ✓</b></td><td>95</td><td>190</td><td><b>5</b></td><td>95/285<br>= 0,33</td><td><b>95/100<br>= 0,95</b></td></tr>
+</tbody></table></div>
+<p>On choisit le <b>recall</b> : 190 personnes passent un examen de plus pour rien, mais 5 malades seulement sont oubliés, au lieu de 50.</p>
+<p><b>Exemple 2 : spam</b> (200 spams sur 1 000 mails)</p>
+<div class="scroll"><table class="t"><thead><tr><th>Seuil</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr></thead><tbody>
+<tr><td>0,2</td><td>190</td><td>110</td><td>10</td><td>190/300<br>= 0,63</td><td>190/200<br>= 0,95</td></tr>
+<tr><td>0,5</td><td>170</td><td>30</td><td>30</td><td>170/200<br>= 0,85</td><td>170/200<br>= 0,85</td></tr>
+<tr><td><b>0,9 ✓</b></td><td>120</td><td><b>1</b></td><td>80</td><td><b>120/121<br>= 0,99</b></td><td>120/200<br>= 0,60</td></tr>
+</tbody></table></div>
+<p>On choisit la <b>precision</b> : 80 spams arrivent dans la boîte, mais un seul vrai mail est perdu, au lieu de 110.</p>
+<div class="warn"><b class="t">À formuler avec précision</b>« Relation inverse » veut dire <b>compromis</b>, pas formule exacte du type precision = 1 / recall. Quand le seuil monte, le recall ne peut que baisser ou rester stable ; la precision monte en général, pas à chaque fois. Et un meilleur modèle peut améliorer les deux.</div>
+<h3>Question du prof : la démarche, étape par étape</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Étape</th><th>Maladie</th><th>Spam</th></tr></thead><tbody>
+<tr><td><b>1. Que prédit-on ?</b> Un nombre → MAE, RMSE, R². Une catégorie → on continue.</td><td>une catégorie</td><td>une catégorie</td></tr>
+<tr><td><b>2. Quelle est la classe positive ?</b></td><td>malade = 1</td><td>spam = 1</td></tr>
+<tr><td><b>3. Que veut dire un FP ?</b></td><td>un patient sain inquiété, un examen de plus</td><td>un vrai mail jeté</td></tr>
+<tr><td><b>4. Que veut dire un FN ?</b></td><td>un malade non soigné</td><td>un spam dans la boîte</td></tr>
+<tr><td><b>5. Laquelle coûte le plus cher ?</b></td><td>le FN</td><td>le FP</td></tr>
+<tr><td><b>6. Quelle métrique ?</b> FN grave → recall. FP grave → precision. Les deux → F1.</td><td><b>recall</b></td><td><b>precision</b></td></tr>
+<tr><td><b>7. Régler et vérifier.</b> Ajuster le seuil sur des données de validation, surveiller l'autre métrique, comparer à la baseline.</td><td>baisser le seuil</td><td>monter le seuil</td></tr>
+</tbody></table></div>
+<p>L'accuracy convient seulement si les classes sont équilibrées <b>et</b> si les deux erreurs ont un coût proche.</p>
+<div class="key"><b class="t">La phrase à dire</b>« Je définis la classe positive, je traduis FP et FN en conséquences réelles, puis je choisis la métrique qui réduit l'erreur la plus coûteuse. »</div>
+</div>
 <div class="full"><pre><code>from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
 from sklearn.metrics import classification_report, ConfusionMatrixDisplay
 print(classification_report(y_test, model.predict(X_test)))</code></pre></div>`,
@@ -567,7 +564,9 @@ qcm:[
 {q:'On passe le seuil de décision de 0,5 à 0,8. En général…',o:['precision ↑ et recall ↓','precision ↓ et recall ↑','les deux montent','rien ne change'],a:0,e:'On ne prédit « positif » que quand on est très sûr : moins de FP, plus de FN.'},
 {q:'Une AUC ROC de 0,5 indique…',o:['un modèle pas meilleur que le hasard','un modèle parfait','un recall de 0,5','un seuil de 0,5'],a:0,e:'La diagonale de la courbe ROC = le hasard.'},
 {q:'Le F1-score est…',o:['la moyenne harmonique de precision et recall','la moyenne de l\'accuracy et du recall','le taux de faux positifs','l\'erreur quadratique'],a:0,e:'F1 = 2PR / (P + R). Utile avec des classes déséquilibrées.'},
-{q:'Dans une matrice de confusion, la diagonale contient…',o:['les bonnes prédictions','les erreurs','les probabilités','les features'],a:0,e:'Réel = prédit.'}
+{q:'Dans une matrice de confusion, la diagonale contient…',o:['les bonnes prédictions','les erreurs','les probabilités','les features'],a:0,e:'Réel = prédit.'},
+{q:'Quelle baseline pour prédire des frais d\'assurance ?',o:['Toujours prédire la moyenne des frais du train','Toujours prédire la classe majoritaire','Toujours prédire 0,5','Une régression linéaire avec toutes les features'],a:0,e:'Régression → la moyenne (R² ≈ 0). La classe majoritaire, c\'est pour la classification.'},
+{q:'On baisse le seuil de décision de 0,5 à 0,2. En général…',o:['recall ↑ et precision ↓','recall ↓ et precision ↑','les deux montent','seule l\'accuracy change'],a:0,e:'Plus de réponses « positif » : moins d\'oublis (FN), mais plus de fausses alertes (FP).'}
 ],
 oral:[
 {q:'Explique la différence entre precision et recall, avec un exemple.',r:'Precision = TP / (TP + FP) : quand le modèle dit « positif », à quel point il a raison ; elle baisse avec les fausses alertes. Recall = TP / (TP + FN) : parmi tous les vrais positifs, combien il en trouve ; il baisse avec les oublis. Exemple : dépistage d\'une maladie → recall (ne pas rater de malade). Filtre anti-spam → precision (ne pas jeter un vrai mail). On choisit selon l\'erreur qui coûte le plus cher.',k:['TP / (TP + FP)','TP / (TP + FN)','fausses alertes / oublis','coût de l\'erreur','exemple']},
@@ -575,7 +574,8 @@ oral:[
 {q:'Quelles métriques pour une régression ? Quelles différences ?',r:'MAE : moyenne des erreurs absolues, dans l\'unité de la cible, peu sensible aux grosses erreurs. MSE : moyenne des carrés, punit fortement les grosses erreurs, c\'est aussi la fonction de coût de la régression linéaire. RMSE : racine de la MSE, revient à l\'unité de la cible. R² : part de la variance expliquée, 1 = parfait, 0 = pas mieux que la moyenne. Les trois premières : plus bas = mieux.',k:['MAE','MSE','RMSE','R²','unité de la cible']},
 {q:'Matrice : TN = 3, FP = 2, FN = 1, TP = 4. Calcule accuracy, precision, recall et F1.',r:'Accuracy = (4 + 3) / 10 = 0,70. Precision = 4 / (4 + 2) = 0,67. Recall = 4 / (4 + 1) = 0,80. F1 = 2 × 0,67 × 0,8 / (0,67 + 0,8) ≈ 0,73.',k:['0,70','0,67','0,80','0,73']},
 {q:'Modèle qui détecte si une ceinture de sécurité est sûre (sûre = 1). Quelle métrique optimiser ?',r:'Il faut se demander quelle erreur coûte le plus cher. Faux positif : on déclare sûre une ceinture défectueuse → risque de blessure. Faux négatif : on jette une ceinture qui était sûre → simple coût. On réduit les faux positifs, donc on optimise la precision, en acceptant de perdre un peu de recall (par exemple en montant le seuil).',k:['coût d\'une erreur','faux positif = danger','precision','seuil']},
-{q:'Qu\'est-ce qu\'une baseline et pourquoi en faut-il une ?',r:'Un modèle « bête » de référence : en classification, prédire toujours la classe majoritaire ; en régression, prédire toujours la moyenne. Le vrai modèle doit faire nettement mieux, sinon il ne sert à rien. Dans le challenge : baseline 0,69 (toujours « occasional ») contre 0,98 pour la régression logistique.',k:['modèle de référence','classe majoritaire / moyenne','faire mieux','0,69 vs 0,98']}
+{q:'Qu\'est-ce qu\'une baseline et pourquoi en faut-il une ?',r:'Un modèle « bête » de référence : en classification, prédire toujours la classe majoritaire ; en régression, prédire toujours la moyenne. Le vrai modèle doit faire nettement mieux, sinon il ne sert à rien. Dans le challenge : baseline 0,69 (toujours « occasional ») contre 0,98 pour la régression logistique.',k:['modèle de référence','classe majoritaire / moyenne','faire mieux','0,69 vs 0,98']},
+{q:'Étape par étape, comment choisis-tu la métrique pertinente ?',r:'1) Je regarde ce que je prédis : un nombre → MAE, RMSE ou R² ; une catégorie → je continue. 2) Je définis la classe positive. 3) Je traduis le faux positif et le faux négatif en conséquences réelles. 4) Je cherche l\'erreur la plus coûteuse. 5) Faux négatif grave → recall, comme pour une maladie. Faux positif grave → precision, comme pour un filtre anti-spam. Les deux → F1. 6) J\'ajuste le seuil sur des données de validation, en surveillant l\'autre métrique car améliorer l\'une dégrade en général l\'autre, et je compare à la baseline.',k:['type de problème','classe positive','FP et FN concrets','erreur la plus coûteuse','seuil','baseline']}
 ]
 },
 {
